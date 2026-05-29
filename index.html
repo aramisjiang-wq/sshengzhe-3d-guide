@@ -1,0 +1,2106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圣哲的 AI + 3D 打印学习之旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS — LIGHT (default)  Isle Editor 风格
+═══════════════════════════════════════════ */
+:root {
+  --bg:        #ffffff;
+  --bg-panel:  #ffffff;
+  --bg-card:   #f6f8fb;
+  --bg-hover:  #edf1f7;
+  --border:    rgba(0,0,0,.07);
+  --border-hi: rgba(0,0,0,.13);
+  --dot:       rgba(0,0,0,.028);
+
+  --accent:    #1d6eff;
+  --accent-lo: rgba(29,110,255,.07);
+  --accent-md: rgba(29,110,255,.13);
+  --warm:      #1d6eff;
+  --warm-lo:   rgba(29,110,255,.07);
+  --green:     #16a34a;
+  --green-lo:  rgba(22,163,74,.08);
+  --yellow:    #b45309;
+  --yellow-lo: rgba(180,83,9,.08);
+
+  --t1: #0d1117;
+  --t2: #4a5568;
+  --t3: #9aa0aa;
+  --t4: #cbd2da;
+
+  --r-sm:  8px;
+  --r-md:  12px;
+  --r-lg:  18px;
+  --mono:  'JetBrains Mono','Fira Code','Consolas',monospace;
+  --sans:  'Inter','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;
+  --sb-w:  240px;
+}
+/* ═══════════════════════════════════════════
+   TOKENS — DARK
+═══════════════════════════════════════════ */
+[data-theme="dark"] {
+  --bg:        #0a0a0a;
+  --bg-panel:  #111111;
+  --bg-card:   #1a1a1a;
+  --bg-hover:  #222222;
+  --border:    rgba(255,255,255,.08);
+  --border-hi: rgba(255,255,255,.15);
+  --dot:       rgba(255,255,255,.025);
+
+  --accent:    #4d8fff;
+  --accent-lo: rgba(77,143,255,.09);
+  --accent-md: rgba(77,143,255,.17);
+  --warm:      #4d8fff;
+  --warm-lo:   rgba(77,143,255,.09);
+  --green:     #22c55e;
+  --green-lo:  rgba(34,197,94,.09);
+  --yellow:    #f59e0b;
+  --yellow-lo: rgba(245,158,11,.09);
+
+  --t1: #f0f6fc;
+  --t2: #8b949e;
+  --t3: #484f58;
+  --t4: #30363d;
+}
+/* ═══════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════ */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg); color:var(--t1);
+  font-family:var(--sans); font-size:16px; line-height:1.85;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  font-feature-settings:'cv11','ss01';
+  transition:background .25s,color .25s;
+}
+*,*::before,*::after { transition:background-color .18s,border-color .18s,color .18s; }
+.flow-step  { transition:opacity .4s,transform .4s !important; }
+.flip-inner { transition:transform .6s cubic-bezier(.4,0,.2,1) !important; }
+.toast      { transition:transform .25s ease,opacity .25s ease !important; }
+a { color:inherit; text-decoration:none; }
+button { font-family:var(--sans); }
+/* ═══════════════════════════════════════════
+   SVG ICONS
+═══════════════════════════════════════════ */
+.icon { display:inline-block; flex-shrink:0; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.icon-sm { width:14px; height:14px; }
+.icon-md { width:16px; height:16px; }
+.icon-lg { width:18px; height:18px; }
+/* ═══════════════════════════════════════════
+   LAYOUT — FULL WIDTH
+═══════════════════════════════════════════ */
+.layout { display:flex; height:100vh; overflow:hidden; }
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+.sidebar {
+  width:var(--sb-w); flex-shrink:0;
+  height:100vh; overflow-y:auto; overflow-x:hidden;
+  background:var(--bg-card); border-right:1px solid var(--border);
+  display:flex; flex-direction:column;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.sidebar::-webkit-scrollbar { width:3px; }
+.sidebar::-webkit-scrollbar-thumb { background:var(--border-hi); border-radius:3px; }
+/* profile */
+.sb-profile {
+  padding:16px; border-bottom:1px solid var(--border);
+  display:flex; align-items:flex-start; gap:10px;
+}
+.sb-avatar {
+  width:34px; height:34px; border-radius:10px;
+  background:var(--accent-md); border:1px solid rgba(29,110,255,.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; font-weight:700; color:var(--accent);
+  flex-shrink:0;
+}
+[data-theme="light"] .sb-avatar { background:var(--accent-lo); border-color:rgba(29,110,255,.2); }
+.sb-profile-text { flex:1; min-width:0; }
+.sb-name { font-size:12.5px; font-weight:700; color:var(--t1); line-height:1.3; }
+.sb-subtitle { font-size:10.5px; color:var(--t3); margin-top:2px; }
+.sb-theme-btn {
+  width:28px; height:28px; border-radius:8px;
+  border:1px solid var(--border); background:none;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  color:var(--t2); flex-shrink:0;
+}
+.sb-theme-btn:hover { background:var(--bg-hover); color:var(--t1); }
+/* nav */
+.sb-group { padding:8px 8px 0; }
+.sb-group-label {
+  font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--t4); padding:8px 8px 4px;
+}
+.sb-item {
+  display:flex; align-items:center; gap:8px;
+  padding:7px 8px; border-radius:var(--r-sm);
+  font-size:12.5px; color:var(--t2);
+  cursor:pointer; border:none; background:none;
+  width:100%; text-align:left; line-height:1.4; position:relative;
+}
+.sb-item:hover { background:var(--bg-hover); color:var(--t1); }
+.sb-item.active { background:var(--bg-hover); color:var(--t1); font-weight:600; }
+[data-theme="light"] .sb-item.active { background:rgba(29,110,255,.08); }
+.sb-item.active::before {
+  content:''; position:absolute; left:0; top:5px; bottom:5px;
+  width:2px; background:var(--accent); border-radius:0 2px 2px 0;
+}
+.sb-num {
+  width:17px; height:17px; border-radius:50%;
+  background:none; color:var(--t3); border:1px solid var(--border-hi);
+  font-size:9.5px; font-weight:600;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.sb-item.active .sb-num { border-color:var(--accent); color:var(--accent); }
+.sb-done { width:7px; height:7px; border-radius:50%; background:var(--green); margin-left:auto; flex-shrink:0; display:none; }
+.sb-item.mastered .sb-done { display:block; }
+/* xp footer */
+.sb-footer { margin-top:auto; padding:14px 16px 18px; border-top:1px solid var(--border); }
+.sb-xp-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
+.sb-xp-label { font-size:11px; color:var(--t3); display:flex; align-items:center; gap:4px; }
+.sb-xp-val { font-size:14px; font-weight:700; color:var(--t1); }
+.sb-xp-tag { font-size:10px; color:var(--accent); background:var(--accent-lo); padding:1px 6px; border-radius:20px; font-weight:600; }
+.sb-bar { height:5px; background:var(--border); border-radius:5px; overflow:hidden; margin-bottom:5px; }
+.sb-bar-fill { height:100%; background:var(--accent); border-radius:5px; transition:width .6s ease !important; }
+.sb-progress-row { display:flex; justify-content:space-between; }
+.sb-level { font-size:10px; color:var(--t3); }
+.sb-secnum { font-size:10px; color:var(--t3); }
+/* ═══════════════════════════════════════════
+   MAIN — FULL WIDTH (no max-width cap)
+═══════════════════════════════════════════ */
+.main { flex:1; height:100vh; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+.main::-webkit-scrollbar { width:5px; }
+.main::-webkit-scrollbar-thumb { background:var(--border-hi); border-radius:5px; }
+
+.section { display:none; padding:52px 72px 120px; width:100%; animation:secIn .22s ease; }
+.section.active { display:block; }
+@keyframes secIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero {
+  border:1px solid var(--border); border-radius:var(--r-lg);
+  padding:44px 52px; margin-bottom:52px;
+  position:relative; overflow:hidden; background:var(--bg-panel);
+}
+[data-theme="light"] .hero {
+  background:linear-gradient(135deg,#fafcff 0%,#ffffff 60%);
+  box-shadow:0 1px 4px rgba(0,0,0,.05),0 0 0 1px rgba(0,0,0,.04);
+  border:none;
+}
+.hero::before {
+  content:''; position:absolute; inset:0;
+  background-image:radial-gradient(circle,var(--dot) 1px,transparent 1px);
+  background-size:28px 28px; pointer-events:none;
+}
+.hero-top { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; position:relative; z-index:1; }
+.hero-eyebrow {
+  font-size:10.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--accent);
+}
+.hero-time {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11px; font-weight:500; color:var(--t3);
+  background:var(--bg-hover); border:1px solid var(--border-hi);
+  padding:3px 10px; border-radius:20px;
+}
+.hero h1 {
+  font-size:30px; font-weight:800; line-height:1.25; letter-spacing:-.03em;
+  color:var(--t1); margin-bottom:12px; position:relative; z-index:1;
+}
+.hero-sub { font-size:14px; color:var(--t2); line-height:1.8; position:relative; z-index:1; max-width:700px; }
+/* learning objectives */
+.obj-box {
+  display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; padding-top:18px;
+  border-top:1px solid var(--border); position:relative; z-index:1;
+}
+.obj-item {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:12px; color:var(--t2);
+  background:var(--bg-hover); border:1px solid var(--border-hi);
+  padding:4px 10px; border-radius:20px;
+}
+.obj-item svg { color:var(--green); flex-shrink:0; }
+/* hero stats */
+.hero-meta {
+  display:flex; gap:0; margin-top:18px; padding-top:16px;
+  border-top:1px solid var(--border); flex-wrap:wrap;
+  position:relative; z-index:1; align-items:center;
+}
+.hero-stat { padding:0 22px 0 0; display:flex; flex-direction:column; gap:2px; }
+.hero-stat:first-child { padding-left:0; }
+.hero-stat-val { font-size:20px; font-weight:700; color:var(--t1); line-height:1; letter-spacing:-.02em; }
+.hero-stat-lbl { font-size:10px; color:var(--t3); }
+.hero-sep { width:1px; background:var(--border); margin:0 6px; align-self:stretch; }
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════ */
+h2 { font-size:19px; font-weight:700; color:var(--t1); margin:56px 0 18px; letter-spacing:-.015em; display:flex; align-items:center; gap:8px; }
+h2:first-child,h2:first-of-type { margin-top:0; }
+h3 { font-size:15px; font-weight:650; color:var(--t1); margin:28px 0 10px; }
+p { color:var(--t2); margin-bottom:12px; font-size:15px; line-height:1.85; }
+hr { border:none; border-top:1px solid var(--border); margin:32px 0; }
+.hl  { color:var(--accent); font-weight:600; }
+.hlg { color:var(--green); font-weight:600; }
+/* ═══════════════════════════════════════════
+   BADGE
+═══════════════════════════════════════════ */
+.badge {
+  display:inline-flex; align-items:center; gap:3px;
+  font-size:9.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+  padding:2px 7px; border-radius:5px; vertical-align:middle; margin-left:4px;
+  background:var(--bg-hover); color:var(--t3); border:1px solid var(--border-hi);
+}
+.bdg-g  { background:var(--green-lo); color:var(--green); border-color:rgba(34,197,94,.2); }
+.bdg-b,.bdg-gr { color:var(--t3); }
+.bdg-y  { background:var(--yellow-lo); color:var(--yellow); border-color:rgba(245,158,11,.2); }
+/* ═══════════════════════════════════════════
+   TRY BUTTON (action CTA)  — Isle Editor 风格
+═══════════════════════════════════════════ */
+.try-btn {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--accent); color:#fff;
+  border:none; border-radius:var(--r-sm); cursor:pointer;
+  font-size:13px; font-weight:600; padding:8px 16px;
+  text-decoration:none; letter-spacing:-.01em;
+  box-shadow:0 1px 3px rgba(29,110,255,.3);
+}
+.try-btn:hover { opacity:.9; box-shadow:0 3px 10px rgba(29,110,255,.35); transform:translateY(-1px); }
+[data-theme="dark"] .try-btn { box-shadow:0 1px 6px rgba(77,143,255,.25); }
+.try-btn-ghost {
+  display:inline-flex; align-items:center; gap:5px;
+  background:none; border:1px solid var(--border-hi); color:var(--t2);
+  border-radius:var(--r-sm); cursor:pointer; font-size:13px; font-weight:500; padding:7px 16px;
+  text-decoration:none;
+}
+.try-btn-ghost:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-lo); }
+.btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+/* ═══════════════════════════════════════════
+   COLLAPSIBLE TIP BOX
+═══════════════════════════════════════════ */
+details.tip-box { margin:14px 0; border-radius:var(--r-sm); overflow:hidden; border:1px solid var(--border); }
+details.tip-box summary {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px; cursor:pointer; list-style:none;
+  font-size:13px; font-weight:600; color:var(--t1);
+  background:var(--bg-hover);
+  user-select:none;
+}
+details.tip-box summary::-webkit-details-marker { display:none; }
+details.tip-box summary::after { content:'›'; margin-left:auto; font-size:16px; color:var(--t3); transition:transform .2s; }
+details[open].tip-box summary::after { transform:rotate(90deg); }
+details.tip-box summary svg { color:var(--yellow); flex-shrink:0; }
+.tip-body { padding:12px 16px; background:var(--bg-panel); }
+.tip-body p { font-size:13px; color:var(--t2); margin:0 0 6px; }
+.tip-body p:last-child { margin:0; }
+.tip-body ul { color:var(--t2); font-size:13px; padding-left:20px; }
+.tip-body li { margin-bottom:4px; line-height:1.7; }
+/* ═══════════════════════════════════════════
+   QUIZ / KNOWLEDGE CHECK
+═══════════════════════════════════════════ */
+.quiz-box {
+  border:1px solid var(--border); border-radius:var(--r-md);
+  overflow:hidden; margin:18px 0;
+}
+.quiz-q {
+  padding:14px 16px; background:var(--bg-hover);
+  font-size:13.5px; font-weight:600; color:var(--t1);
+  display:flex; align-items:center; gap:8px;
+}
+.quiz-q svg { color:var(--accent); flex-shrink:0; }
+.quiz-opts { display:flex; flex-wrap:wrap; gap:7px; padding:12px 16px; background:var(--bg-panel); }
+.quiz-opt {
+  border:1px solid var(--border-hi); border-radius:20px;
+  padding:5px 14px; font-size:12.5px; cursor:pointer;
+  background:none; color:var(--t2);
+}
+.quiz-opt:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-lo); }
+.quiz-opt.correct { border-color:var(--green); color:var(--green); background:var(--green-lo); }
+.quiz-opt.wrong   { border-color:rgba(239,68,68,.4); color:#ef4444; background:rgba(239,68,68,.06); pointer-events:none; }
+.quiz-fb { padding:8px 16px 12px; font-size:12.5px; color:var(--t3); background:var(--bg-panel); display:none; }
+/* ═══════════════════════════════════════════
+   ANIMATED FLOW
+═══════════════════════════════════════════ */
+.flow { display:flex; gap:1px; margin:20px 0 36px; }
+.flow-step {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  text-align:center; padding:18px 8px;
+  background:var(--bg-panel); border:1px solid var(--border);
+  position:relative; cursor:default;
+  opacity:0; transform:translateY(10px);
+}
+.flow-step:first-child { border-radius:var(--r-sm) 0 0 var(--r-sm); }
+.flow-step:last-child  { border-radius:0 var(--r-sm) var(--r-sm) 0; }
+.flow-step:not(:first-child) { margin-left:-1px; }
+.flow-step.visible { opacity:1; transform:translateY(0); }
+.flow-step:hover { border-color:var(--border-hi); z-index:1; }
+.flow-dot {
+  width:30px; height:30px; border-radius:50%;
+  background:var(--bg-hover); border:1px solid var(--border-hi);
+  color:var(--t2); font-size:12px; font-weight:600;
+  display:flex; align-items:center; justify-content:center; margin-bottom:8px;
+}
+.flow-step.visible:last-child .flow-dot { border-color:var(--accent); color:var(--accent); }
+.flow-title { font-size:12.5px; font-weight:600; color:var(--t1); line-height:1.3; }
+.flow-desc  { font-size:11px; color:var(--t3); margin-top:3px; line-height:1.4; }
+/* ═══════════════════════════════════════════
+   ROADMAP
+═══════════════════════════════════════════ */
+.roadmap { position:relative; margin:18px 0 30px; }
+.roadmap::before { content:''; position:absolute; left:15px; top:18px; bottom:18px; width:2px; background:var(--border); }
+.road-item { display:flex; gap:16px; align-items:flex-start; margin-bottom:10px; }
+.road-dot-wrap { flex-shrink:0; width:32px; display:flex; justify-content:center; padding-top:12px; }
+.road-dot { width:12px; height:12px; border-radius:50%; background:var(--bg-panel); border:2px solid var(--border); flex-shrink:0; }
+.road-item.milestone .road-dot { border-color:var(--green); background:var(--green); }
+.road-body { flex:1; background:var(--bg-panel); border:1px solid var(--border); border-radius:var(--r-md); padding:12px 16px; }
+.road-item.milestone .road-body { border-color:rgba(34,197,94,.25); }
+.road-week { font-size:10px; font-weight:700; color:var(--t3); text-transform:uppercase; letter-spacing:.07em; }
+.road-task { font-size:13.5px; font-weight:600; color:var(--t1); margin:3px 0; }
+.road-goal { font-size:12.5px; color:var(--t2); }
+/* ═══════════════════════════════════════════
+   FLIP CARDS
+═══════════════════════════════════════════ */
+.flip-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:16px 0 36px; }
+@media (max-width:700px) { .flip-grid { grid-template-columns:1fr; } }
+.flip-card { perspective:1000px; cursor:pointer; height:155px; }
+.flip-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.4,0,.2,1) !important; }
+.flip-card.flipped .flip-inner { transform:rotateY(180deg); }
+.flip-face {
+  position:absolute; inset:0; border-radius:var(--r-md); padding:18px;
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center; backface-visibility:hidden; border:1px solid var(--border);
+}
+.flip-front { background:var(--bg-panel); }
+.flip-back  { background:var(--bg-hover); border-color:var(--border-hi); transform:rotateY(180deg); }
+.flip-card:hover .flip-face { border-color:var(--accent); }
+.flip-q    { font-size:13px; font-weight:600; color:var(--t1); line-height:1.45; margin-bottom:10px; }
+.flip-hint { font-size:11px; color:var(--t3); display:flex; align-items:center; gap:4px; }
+.flip-a    { font-size:20px; font-weight:750; color:var(--accent); line-height:1.2; margin-bottom:8px; letter-spacing:-.02em; }
+.flip-note { font-size:11.5px; color:var(--t2); line-height:1.5; }
+/* ═══════════════════════════════════════════
+   CALLOUT
+═══════════════════════════════════════════ */
+.callout {
+  border-radius:var(--r-sm); padding:16px 20px; margin:20px 0; border-left:3px solid;
+  display:flex; gap:12px; background:var(--bg-panel);
+  border-right:1px solid var(--border); border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+}
+.callout-icon { flex-shrink:0; margin-top:1px; display:flex; align-items:flex-start; }
+.callout-body { flex:1; }
+.callout strong { display:block; font-size:14px; font-weight:650; margin-bottom:4px; color:var(--t1); }
+.callout p { font-size:14px; margin:0; line-height:1.8; color:var(--t2); }
+.callout a { color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+.ci { border-left-color:var(--accent); }
+.ci .callout-icon { color:var(--accent); }
+.cs { border-left-color:var(--green); }
+.cs .callout-icon { color:var(--green); }
+.cw { border-left-color:var(--yellow); }
+.cw .callout-icon { color:var(--yellow); }
+.cn { border-left-color:var(--border-hi); }
+.cn .callout-icon { color:var(--t3); }
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; margin:18px 0 36px; }
+.card {
+  background:var(--bg-panel); border:1px solid var(--border);
+  border-radius:var(--r-md); padding:24px;
+  display:flex; flex-direction:column; position:relative; overflow:hidden;
+  transition:border-color .15s, transform .2s;
+}
+[data-theme="light"] .card { box-shadow:0 1px 3px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.04); border:none; }
+.card:hover { border-color:var(--border-hi); transform:translateY(-2px); }
+[data-theme="light"] .card:hover { box-shadow:0 4px 20px rgba(0,0,0,.1),0 0 0 1px rgba(29,110,255,.1); }
+.card.card-hi { border-left:2px solid var(--green); }
+.card-tag {
+  display:inline-flex; align-items:center; font-size:9.5px; font-weight:600;
+  letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; border-radius:5px;
+  margin-bottom:10px; align-self:flex-start;
+  background:var(--bg-hover); color:var(--t3); border:1px solid var(--border-hi);
+}
+.tag-g  { color:var(--green); background:var(--green-lo); border-color:rgba(34,197,94,.2); }
+.tag-b, .tag-gr { color:var(--t3); }
+.card h4 { font-size:14px; font-weight:650; color:var(--t1); margin-bottom:6px; line-height:1.35; }
+.card-desc { font-size:13px; color:var(--t2); line-height:1.75; flex:1; }
+.card-note { font-size:12px; color:var(--t3); margin-top:6px; }
+.card-links { display:flex; gap:5px; flex-wrap:wrap; margin-top:14px; }
+.card-link {
+  display:inline-flex; align-items:center; gap:3px;
+  font-size:12px; color:var(--t2); border:1px solid var(--border-hi);
+  padding:4px 10px; border-radius:6px; cursor:pointer;
+}
+.card-link:hover { color:var(--accent); border-color:var(--accent); background:var(--accent-lo); }
+/* ═══════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════ */
+.table-wrap { overflow-x:auto; margin:14px 0 32px; border-radius:var(--r-md); border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead tr { background:var(--bg-hover); border-bottom:1px solid var(--border); }
+thead th { padding:9px 14px; text-align:left; font-size:10px; font-weight:600; letter-spacing:.07em; color:var(--t3); text-transform:uppercase; white-space:nowrap; }
+tbody tr { border-bottom:1px solid var(--border); }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:var(--bg-hover); }
+tbody td { padding:10px 14px; color:var(--t2); vertical-align:top; line-height:1.65; }
+tbody td:first-child { color:var(--t1); font-weight:600; }
+.tr-g td { background:rgba(34,197,94,.04) !important; }
+.tr-g td:first-child { color:var(--green); }
+.tr-y td,.tr-b td { background:transparent !important; }
+.tr-y td:first-child,.tr-b td:first-child { color:var(--t1); }
+/* ═══════════════════════════════════════════
+   STEPS
+═══════════════════════════════════════════ */
+.steps { display:flex; flex-direction:column; gap:7px; margin:18px 0; }
+.step {
+  display:flex; align-items:flex-start; gap:12px;
+  background:var(--bg-panel); border:1px solid var(--border);
+  border-radius:var(--r-sm); padding:15px 18px;
+}
+.step:hover { border-color:var(--border-hi); }
+.step.done { opacity:.5; }
+.step.done .step-body { text-decoration:line-through; }
+.step-chk {
+  width:22px; height:22px; border-radius:50%; border:1px solid var(--border-hi);
+  background:none; cursor:pointer; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--t4); margin-top:1px;
+}
+.step-chk:hover { border-color:var(--green); color:var(--green); }
+.step.done .step-chk { border-color:var(--green); background:var(--green); color:#fff; }
+.step-n {
+  width:22px; height:22px; border-radius:50%;
+  background:var(--bg-hover); color:var(--t3); border:1px solid var(--border-hi);
+  font-size:10.5px; font-weight:600;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;
+}
+.step-body { font-size:14px; color:var(--t2); line-height:1.8; flex:1; }
+.step-body strong { color:var(--t1); font-weight:600; }
+.step-body a { color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+.step-hint { font-size:12px; color:var(--t3); display:block; margin-top:3px; }
+/* ═══════════════════════════════════════════
+   PROMPT BLOCKS
+═══════════════════════════════════════════ */
+.prompt-block { background:var(--bg-panel); border:1px solid var(--border); border-radius:var(--r-md); margin:10px 0; overflow:hidden; }
+.prompt-block:hover { border-color:var(--border-hi); }
+.prompt-hd { display:flex; align-items:center; justify-content:space-between; padding:7px 14px; background:var(--bg-hover); border-bottom:1px solid var(--border); }
+.prompt-tag { font-size:9.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--t3); }
+.copy-btn { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--t3); background:none; border:1px solid var(--border); border-radius:5px; padding:2px 9px; cursor:pointer; }
+.copy-btn:hover { color:var(--t1); border-color:var(--border-hi); }
+.copy-btn.copied { color:var(--green); border-color:var(--green); }
+.prompt-body { padding:14px 16px; font-family:var(--mono); font-size:12.5px; color:var(--t2); line-height:1.9; white-space:pre-wrap; }
+.ph { color:var(--accent); opacity:.8; font-style:italic; }
+/* ═══════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════ */
+.tab-bar { display:flex; gap:4px; margin-bottom:22px; flex-wrap:wrap; }
+.tab-btn { padding:6px 18px; border-radius:20px; border:1px solid var(--border); background:none; color:var(--t2); font-size:13px; cursor:pointer; font-weight:500; }
+.tab-btn:hover { border-color:var(--border-hi); color:var(--t1); background:var(--bg-hover); }
+.tab-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+[data-theme="dark"] .tab-btn.active { background:var(--accent-md); border-color:var(--accent); color:var(--accent); }
+.tab-panel { display:none; }
+.tab-panel.active { display:block; animation:secIn .2s ease; }
+/* ═══════════════════════════════════════════
+   RESOURCE GRID
+═══════════════════════════════════════════ */
+.res-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; margin:12px 0 28px; }
+.res-item { display:flex; align-items:flex-start; gap:10px; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--r-sm); padding:11px 13px; text-decoration:none; }
+.res-item:hover { border-color:var(--border-hi); background:var(--bg-hover); }
+.res-item-icon { color:var(--t3); flex-shrink:0; margin-top:1px; }
+.res-text { flex:1; min-width:0; }
+.res-name { font-size:13px; font-weight:600; color:var(--t1); display:block; }
+.res-sub  { font-size:11px; color:var(--t3); display:block; margin-top:1px; line-height:1.4; }
+/* ═══════════════════════════════════════════
+   MASTERY BUTTON
+═══════════════════════════════════════════ */
+.mastery-zone { margin-top:56px; padding-top:24px; border-top:1px solid var(--border); display:flex; justify-content:center; }
+.mastery-btn {
+  display:inline-flex; align-items:center; gap:9px;
+  background:var(--bg-panel); border:1px solid var(--border-hi);
+  border-radius:var(--r-md); padding:13px 28px;
+  color:var(--t2); cursor:pointer; font-size:14px; font-weight:500;
+  transition:all .2s;
+}
+[data-theme="light"] .mastery-btn { box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.mastery-btn:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-lo); box-shadow:0 2px 8px rgba(29,110,255,.15); }
+.mastery-btn.done { border-color:var(--green); color:var(--green); background:var(--green-lo); cursor:default; pointer-events:none; }
+.mastery-btn .xp-pill { font-size:11px; color:var(--t3); font-weight:500; }
+.mastery-btn.done .xp-pill { display:none; }
+/* ═══════════════════════════════════════════
+   NEXT SECTION BUTTON
+═══════════════════════════════════════════ */
+.next-sec {
+  display:flex; align-items:center; gap:10px;
+  background:var(--accent-lo); border:1px solid rgba(29,110,255,.2);
+  border-radius:var(--r-md); padding:14px 20px; margin-top:14px;
+  cursor:pointer; width:100%; text-align:left;
+}
+.next-sec:hover { background:var(--accent-md); border-color:var(--accent); }
+.next-sec-lbl { font-size:11px; color:var(--accent); font-weight:600; letter-spacing:.06em; text-transform:uppercase; }
+.next-sec-title { font-size:14px; font-weight:650; color:var(--t1); }
+.next-sec-arrow { margin-left:auto; color:var(--accent); }
+/* ═══════════════════════════════════════════
+   VOCAB TOOLTIP
+═══════════════════════════════════════════ */
+.vocab {
+  border-bottom:1px dashed var(--accent); color:var(--accent);
+  cursor:help; position:relative; white-space:nowrap;
+}
+.vocab::after {
+  content:attr(data-def); display:none; position:absolute;
+  bottom:calc(100% + 6px); left:50%; transform:translateX(-50%);
+  background:var(--bg-hover); border:1px solid var(--border-hi);
+  border-radius:var(--r-sm); padding:7px 11px;
+  font-size:12px; color:var(--t1); line-height:1.6;
+  white-space:normal; min-width:200px; max-width:300px;
+  z-index:100; pointer-events:none;
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+}
+.vocab:hover::after { display:block; }
+/* ═══════════════════════════════════════════
+   COST BOX
+═══════════════════════════════════════════ */
+.cost-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; margin:14px 0 24px; }
+.cost-item { background:var(--bg-panel); border:1px solid var(--border); border-radius:var(--r-md); padding:16px; }
+.cost-item.cost-zero { border-color:rgba(34,197,94,.25); }
+.cost-phase { font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.cost-item.cost-zero .cost-phase { color:var(--green); }
+.cost-amount { font-size:22px; font-weight:750; color:var(--t1); letter-spacing:-.02em; line-height:1; margin-bottom:4px; }
+.cost-note { font-size:12px; color:var(--t2); line-height:1.5; }
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast {
+  position:fixed; bottom:24px; right:24px;
+  background:var(--bg-panel); border:1px solid var(--border-hi);
+  border-radius:var(--r-md); padding:12px 16px;
+  display:flex; align-items:flex-start; gap:10px;
+  color:var(--t1); font-size:13px; font-weight:600;
+  z-index:9999; max-width:300px;
+  box-shadow:0 4px 24px rgba(0,0,0,.25);
+  transform:translateY(16px); opacity:0;
+  transition:transform .25s ease,opacity .25s ease !important;
+}
+[data-theme="light"] .toast { box-shadow:0 8px 30px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.05); }
+.toast.show { transform:translateY(0); opacity:1; }
+.toast svg { color:var(--green); flex-shrink:0; margin-top:1px; }
+.toast-sub { font-size:11px; color:var(--t3); font-weight:400; display:block; margin-top:2px; }
+/* ═══════════════════════════════════════════
+   XP FLOAT
+═══════════════════════════════════════════ */
+.xp-float { position:fixed; pointer-events:none; z-index:9998; color:var(--green); font-weight:700; font-size:13px; animation:xpUp .9s ease forwards; }
+@keyframes xpUp { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-44px) scale(.85)} }
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+.footer { padding:18px 56px; border-top:1px solid var(--border); text-align:center; font-size:11px; color:var(--t4); }
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width:800px) {
+  .layout { flex-direction:column; height:auto; overflow:visible; }
+  .sidebar { width:100%; height:auto; overflow-x:auto; border-right:none; border-bottom:1px solid var(--border); }
+  .sb-profile { display:none; }
+  .sb-group { display:flex; flex-direction:row; gap:3px; padding:6px; overflow-x:auto; }
+  .sb-group-label { display:none; }
+  .sb-item { white-space:nowrap; width:auto; flex:none; padding:5px 12px; }
+  .sb-done { display:none !important; }
+  .sb-footer { display:none; }
+  .main { height:auto; overflow:visible; }
+  .section { padding:28px 24px 80px; }
+  .hero { padding:26px 24px; }
+  .flip-grid { grid-template-columns:1fr 1fr; }
+  .cards { grid-template-columns:1fr; }
+  .cost-grid { grid-template-columns:1fr 1fr; }
+  .flow { flex-wrap:wrap; }
+}
+@media (max-width:480px) { .flip-grid { grid-template-columns:1fr; } .cost-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- ═══════ SVG SPRITE ═══════ -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-compass" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M10.1 5.9 8.6 8.8 5.4 10 6.9 7.1z" stroke="none" fill="currentColor"/><path d="M5.9 5.9 7.4 8.8 10.6 10 9.1 7.1z" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
+  <symbol id="ic-tool" viewBox="0 0 16 16"><path d="M9 2.5a3.5 3.5 0 0 0-4 5L2 10.5a1.5 1.5 0 0 0 2 2L7 9.5a3.5 3.5 0 0 0 5-4L10 7.5 8.5 6l2-2-.5-1.5z"/></symbol>
+  <symbol id="ic-cpu" viewBox="0 0 16 16"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M6 4.5V2M8 4.5V2M10 4.5V2M6 14v-2.5M8 14v-2.5M10 14v-2.5M4.5 6H2M4.5 8H2M4.5 10H2M14 6h-2.5M14 8h-2.5M14 10h-2.5"/><rect x="6.5" y="6.5" width="3" height="3" rx=".5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-layers" viewBox="0 0 16 16"><path d="M1.5 6 8 2l6.5 4L8 10z"/><path d="M1.5 10 8 14l6.5-4"/></symbol>
+  <symbol id="ic-sparkle" viewBox="0 0 16 16"><path d="M8 1 9.6 6.4 15 8 9.6 9.6 8 15 6.4 9.6 1 8 6.4 6.4z"/></symbol>
+  <symbol id="ic-download" viewBox="0 0 16 16"><path d="M8 1.5v8M5 7l3 3.5 3-3.5"/><path d="M2.5 12v1.5h11V12"/></symbol>
+  <symbol id="ic-printer" viewBox="0 0 16 16"><path d="M4.5 5.5V2.5h7v3M2.5 5.5h11a1 1 0 0 1 1 1V11h-2M2.5 11h-1V6.5a1 1 0 0 1 1-1M4.5 13.5h7v-5h-7z"/><path d="M6 10h4M6 12h4"/></symbol>
+  <symbol id="ic-video" viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="9" height="7" rx="1"/><path d="M10.5 7.3 14.5 5v6l-4-2.3z"/></symbol>
+  <symbol id="ic-chat" viewBox="0 0 16 16"><path d="M14 2H2a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z"/><path d="M5 6.5h6M5 9h4"/></symbol>
+  <symbol id="ic-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.6 3.6 5 5M11 11l1.4 1.4M11 5l1.4-1.4M3.6 12.4 5 11"/></symbol>
+  <symbol id="ic-moon" viewBox="0 0 16 16"><path d="M13 9.5A5.5 5.5 0 1 1 6.5 3a4 4 0 0 0 6.5 6.5z"/></symbol>
+  <symbol id="ic-zap" viewBox="0 0 16 16"><path d="M9.5 1 3 9h5.5l-2 6L14 7H8.5z"/></symbol>
+  <symbol id="ic-check-ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5 8.5 7 10.5 11 6.5"/></symbol>
+  <symbol id="ic-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></symbol>
+  <symbol id="ic-cube" viewBox="0 0 16 16"><path d="M8 1 14.5 4.5v7L8 15 1.5 11.5v-7z"/><path d="M8 1v14M1.5 4.5 8 8l6.5-3.5"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 16 16"><path d="M4 2h7a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a2 2 0 1 1 0-4h8"/><path d="M4 2v8"/></symbol>
+  <symbol id="ic-external" viewBox="0 0 16 16"><path d="M7 3H3.5A1.5 1.5 0 0 0 2 4.5v8A1.5 1.5 0 0 0 3.5 14h8A1.5 1.5 0 0 0 13 12.5V9"/><path d="M10 2h4v4M14 2 8 8"/></symbol>
+  <symbol id="ic-rocket" viewBox="0 0 16 16"><path d="M9 2c1.5-.5 3.5 0 4.5 1S14 7 14 8l-4 4c0 0-.5-2-2-3.5S4.5 6.5 4.5 6.5L8.5 3"/><circle cx="10" cy="6" r="1.5"/><path d="M2.5 10.5c.5.5 2.5 2.5 3 3M2 12c-.5 2 1.5 2.5 2 2 .5-.5 1-2.5 1-2.5s-2 0-3 .5z"/></symbol>
+  <symbol id="ic-star" viewBox="0 0 16 16"><path d="M8 1.5 9.8 6h4.7L10.8 9l1.7 5.2-4.5-2.8-4.5 2.8 1.7-5.2-3.7-3h4.7z"/></symbol>
+  <symbol id="ic-check-sm" viewBox="0 0 16 16"><path d="M3 8l3.5 4 6.5-7"/></symbol>
+  <symbol id="ic-warn" viewBox="0 0 16 16"><path d="M8 1L1.5 13h13z"/><path d="M8 6v4M8 11.5v.5"/></symbol>
+  <symbol id="ic-lightbulb" viewBox="0 0 16 16"><path d="M8 2a4 4 0 0 1 4 4c0 1.5-.8 2.8-2 3.5V11H6V9.5C4.8 8.8 4 7.5 4 6a4 4 0 0 1 4-4z"/><path d="M6 11h4M6.5 13h3"/></symbol>
+  <symbol id="ic-quiz" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M6 6.5a2 2 0 0 1 4 0c0 1.5-2 2-2 3.5M8 12.5v.5"/></symbol>
+  <symbol id="ic-arrow-right" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></symbol>
+  <symbol id="ic-target" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><circle cx="8" cy="8" r="3.5"/><circle cx="8" cy="8" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4l2.5 2"/></symbol>
+</svg>
+
+<!-- ═══════ TOAST ═══════ -->
+<div id="toast" class="toast" role="alert" aria-live="polite">
+  <svg class="icon icon-md"><use href="#ic-zap"/></svg>
+  <div>
+    <div id="toast-title"></div>
+    <span id="toast-sub" class="toast-sub"></span>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- ═══════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="sb-profile">
+    <div class="sb-avatar">圣</div>
+    <div class="sb-profile-text">
+      <div class="sb-name">圣哲的学习之旅</div>
+      <div class="sb-subtitle">AI × 3D 打印 · 六周计划</div>
+    </div>
+    <button class="sb-theme-btn" id="themeBtn" onclick="toggleTheme()" title="切换明暗模式" aria-label="切换明暗模式">
+      <svg id="themeIcon" class="icon icon-md"><use href="#ic-moon"/></svg>
+    </button>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label">开始</div>
+    <button class="sb-item active" data-section="overview" onclick="go('overview')">
+      <svg class="icon icon-md"><use href="#ic-compass"/></svg>
+      总览 &amp; 路线图
+      <span class="sb-done"></span>
+    </button>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label">四步学习</div>
+    <button class="sb-item" data-section="tools" onclick="go('tools')">
+      <span class="sb-num">1</span>选对工具
+      <span class="sb-done"></span>
+    </button>
+    <button class="sb-item" data-section="modeling" onclick="go('modeling')">
+      <span class="sb-num">2</span>学会建模
+      <span class="sb-done"></span>
+    </button>
+    <button class="sb-item" data-section="ai" onclick="go('ai')">
+      <span class="sb-num">3</span>用 AI 加速
+      <span class="sb-done"></span>
+    </button>
+    <button class="sb-item" data-section="print" onclick="go('print')">
+      <span class="sb-num">4</span>切片 &amp; 打印
+      <span class="sb-done"></span>
+    </button>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-label">动手做</div>
+    <button class="sb-item" data-section="projects" onclick="go('projects')">
+      <svg class="icon icon-md"><use href="#ic-rocket"/></svg>
+      第一批项目
+      <span class="sb-done"></span>
+    </button>
+    <button class="sb-item" data-section="resources" onclick="go('resources')">
+      <svg class="icon icon-md"><use href="#ic-grid"/></svg>
+      全部资源
+      <span class="sb-done"></span>
+    </button>
+  </div>
+
+  <div class="sb-footer">
+    <div class="sb-xp-row">
+      <span class="sb-xp-label">
+        <svg class="icon icon-sm" style="color:var(--accent)"><use href="#ic-zap"/></svg>
+        经验值
+      </span>
+      <span><span id="xpVal" class="sb-xp-val">0</span> XP &nbsp;<span id="xpTag" class="sb-xp-tag">初学者</span></span>
+    </div>
+    <div class="sb-bar"><div class="sb-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+    <div class="sb-progress-row">
+      <span class="sb-level" id="levelName">继续加油！</span>
+      <span class="sb-secnum"><span id="secRead">1</span>/7 章节</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════ -->
+<main class="main" id="mainScroll">
+
+<!-- ══════════ 总览 ══════════ -->
+<section class="section active" id="overview">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-eyebrow">零基础 · 目标驱动 · 六周见效</div>
+      <div class="hero-time"><svg class="icon icon-sm"><use href="#ic-clock"/></svg> 阅读约 15 分钟</div>
+    </div>
+    <h1>AI + 3D 打印<br>从零到做出你想要的东西</h1>
+    <p class="hero-sub">不需要任何基础，只要有一台电脑和好奇心。全程用 AI 当老师，六周内亲手打出第一件自己设计的作品。</p>
+    <div class="obj-box">
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>了解 3D 打印完整流程</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>看懂六周学习路线</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>知道每步需要什么</span>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-stat"><div class="hero-stat-val">6</div><div class="hero-stat-lbl">周路线</div></div>
+      <div class="hero-sep"></div>
+      <div class="hero-stat"><div class="hero-stat-val">0</div><div class="hero-stat-lbl">基础要求</div></div>
+      <div class="hero-sep"></div>
+      <div class="hero-stat"><div class="hero-stat-val">¥0</div><div class="hero-stat-lbl">软件费用</div></div>
+      <div class="hero-sep"></div>
+      <div class="hero-stat"><div class="hero-stat-val">AI</div><div class="hero-stat-lbl">全程辅助</div></div>
+    </div>
+  </div>
+
+  <h2>3D 打印是怎么工作的？</h2>
+  <div class="flow" id="mainFlow">
+    <div class="flow-step"><div class="flow-dot">1</div><div class="flow-title">有想法</div><div class="flow-desc">你想做什么？</div></div>
+    <div class="flow-step"><div class="flow-dot">2</div><div class="flow-title">建 3D 模型</div><div class="flow-desc">用软件画出来</div></div>
+    <div class="flow-step"><div class="flow-dot">3</div><div class="flow-title">切片</div><div class="flow-desc">转成打印指令</div></div>
+    <div class="flow-step"><div class="flow-dot">4</div><div class="flow-title">打印</div><div class="flow-desc">机器层层堆积</div></div>
+    <div class="flow-step"><div class="flow-dot">5</div><div class="flow-title">成品！🎉</div><div class="flow-desc">打磨上色完成</div></div>
+  </div>
+
+  <details class="tip-box">
+    <summary><svg class="icon icon-md"><use href="#ic-lightbulb"/></svg> 3D 打印原理：熔丝堆积</summary>
+    <div class="tip-body">
+      <p>家用 FDM 打印机把塑料丝（通常是 PLA）加热到 210°C 左右变成软状，通过喷嘴一层一层地挤出，就像用热熔胶枪在空气中画画。每层只有 0.2mm 厚，一件作品可能需要打印几百层甚至上千层。</p>
+      <p>这就是为什么 3D 打印有时候要花好几个小时——是真的在一层一层地"堆"起来！</p>
+    </div>
+  </details>
+
+  <h2>六周学习路线</h2>
+  <div class="roadmap">
+    <div class="road-item">
+      <div class="road-dot-wrap"><div class="road-dot"></div></div>
+      <div class="road-body">
+        <div class="road-week">第 1 周 · 起步</div>
+        <div class="road-task">了解概念 → 注册 Tinkercad → 看第一个教程</div>
+        <div class="road-goal">✅ 能在 Tinkercad 里拖出第一个形状并导出 STL 文件</div>
+      </div>
+    </div>
+    <div class="road-item">
+      <div class="road-dot-wrap"><div class="road-dot"></div></div>
+      <div class="road-body">
+        <div class="road-week">第 2–3 周 · 建模练习</div>
+        <div class="road-task">每天 30–60 分钟，从简单形状到复杂组合</div>
+        <div class="road-goal">✅ 独立做出名字印章、收纳盒、手机支架三件作品</div>
+      </div>
+    </div>
+    <div class="road-item">
+      <div class="road-dot-wrap"><div class="road-dot"></div></div>
+      <div class="road-body">
+        <div class="road-week">第 4–5 周 · AI 加速</div>
+        <div class="road-task">开始用 ChatGPT / Claude 辅助，学会让 AI 生成 OpenSCAD 代码</div>
+        <div class="road-goal">✅ 用 AI 完成一个自己独立建不出来的模型</div>
+      </div>
+    </div>
+    <div class="road-item milestone">
+      <div class="road-dot-wrap"><div class="road-dot"></div></div>
+      <div class="road-body">
+        <div class="road-week">🏆 第 6 周 · 里程碑！</div>
+        <div class="road-task">切片参数调好 → 第一次打印 → 实物在手里！</div>
+        <div class="road-goal">✅ 亲手设计的东西打印出来，拍照留念！</div>
+      </div>
+    </div>
+    <div class="road-item">
+      <div class="road-dot-wrap"><div class="road-dot"></div></div>
+      <div class="road-body">
+        <div class="road-week">第 7 周以后 · 进阶</div>
+        <div class="road-task">持续迭代，向你真正想做的那个东西进发</div>
+        <div class="road-goal">✅ 完成一个完整、有用、够酷的作品</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>你知道吗？ <span style="font-size:12px;font-weight:400;color:var(--t3);letter-spacing:0">点击卡片翻转 · 每张 +2 XP</span></h2>
+  <div class="flip-grid">
+    <div class="flip-card" data-card="fc0" onclick="flipCard(this)">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="flip-q">3D 打印每一层有多厚？</div><div class="flip-hint"><svg class="icon icon-sm"><use href="#ic-layers"/></svg> 点击揭晓</div></div>
+        <div class="flip-face flip-back"><div class="flip-a">约 0.2mm</div><div class="flip-note">相当于 3 根头发丝叠在一起！精细模式可做到 0.1mm</div></div>
+      </div>
+    </div>
+    <div class="flip-card" data-card="fc1" onclick="flipCard(this)">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="flip-q">家用机最快能跑多快？</div><div class="flip-hint"><svg class="icon icon-sm"><use href="#ic-layers"/></svg> 点击揭晓</div></div>
+        <div class="flip-face flip-back"><div class="flip-a">600 mm/s</div><div class="flip-note">拓竹旗舰机，比 5 年前快了 10 倍！普通机 60mm/s</div></div>
+      </div>
+    </div>
+    <div class="flip-card" data-card="fc2" onclick="flipCard(this)">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="flip-q">学 3D 打印需要多少钱？</div><div class="flip-hint"><svg class="icon icon-sm"><use href="#ic-layers"/></svg> 点击揭晓</div></div>
+        <div class="flip-face flip-back"><div class="flip-a">¥0 起步</div><div class="flip-note">软件全免费！先用在线打印服务花 30 元体验，再决定要不要买机器</div></div>
+      </div>
+    </div>
+    <div class="flip-card" data-card="fc3" onclick="flipCard(this)">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="flip-q">1kg PLA 耗材能打多少个手机支架？</div><div class="flip-hint"><svg class="icon icon-sm"><use href="#ic-layers"/></svg> 点击揭晓</div></div>
+        <div class="flip-face flip-back"><div class="flip-a">大约 20–30 个</div><div class="flip-note">一个手机支架约 30–50g，1kg 够打一大批。买一卷 ¥60 的 PLA 能玩很久！</div></div>
+      </div>
+    </div>
+    <div class="flip-card" data-card="fc4" onclick="flipCard(this)">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="flip-q">Tinkercad 多久可以上手？</div><div class="flip-hint"><svg class="icon icon-sm"><use href="#ic-layers"/></svg> 点击揭晓</div></div>
+        <div class="flip-face flip-back"><div class="flip-a">1 小时内</div><div class="flip-note">跟完官方第一个互动教程（约 45 分钟），你就能独立拖出自己的第一个模型！</div></div>
+      </div>
+    </div>
+    <div class="flip-card" data-card="fc5" onclick="flipCard(this)">
+      <div class="flip-inner">
+        <div class="flip-face flip-front"><div class="flip-q">3D 打印能做多大的东西？</div><div class="flip-hint"><svg class="icon icon-sm"><use href="#ic-layers"/></svg> 点击揭晓</div></div>
+        <div class="flip-face flip-back"><div class="flip-a">最大约 256×256×256mm</div><div class="flip-note">拓竹 A1 Mini 打印范围约 18cm，超过尺寸可以分件打印再粘合——和乐高拼法一样！</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <h2>测一测：学了多少？</h2>
+  <div class="quiz-box" id="quiz1">
+    <div class="quiz-q"><svg class="icon icon-md"><use href="#ic-quiz"/></svg>3D 打印的"切片"指的是什么？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="quizAnswer(this,'q1','a')">切割模型</button>
+      <button class="quiz-opt" onclick="quizAnswer(this,'q1','b')">把模型转成打印机指令文件</button>
+      <button class="quiz-opt" onclick="quizAnswer(this,'q1','c')">给模型涂颜色</button>
+    </div>
+    <div class="quiz-fb" id="q1-fb"></div>
+  </div>
+  <div class="quiz-box" id="quiz2">
+    <div class="quiz-q"><svg class="icon icon-md"><use href="#ic-quiz"/></svg>新手最推荐哪个建模软件？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="quizAnswer(this,'q2','a')">Blender</button>
+      <button class="quiz-opt" onclick="quizAnswer(this,'q2','b')">Fusion 360</button>
+      <button class="quiz-opt" onclick="quizAnswer(this,'q2','c')">Tinkercad</button>
+    </div>
+    <div class="quiz-fb" id="q2-fb"></div>
+  </div>
+  <div class="quiz-box" id="quiz3">
+    <div class="quiz-q"><svg class="icon icon-md"><use href="#ic-quiz"/></svg>FDM 打印机用的是什么原理？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="quizAnswer(this,'q3','a')">激光固化液态树脂</button>
+      <button class="quiz-opt" onclick="quizAnswer(this,'q3','b')">加热塑料丝挤出，层层堆积</button>
+      <button class="quiz-opt" onclick="quizAnswer(this,'q3','c')">用刀切割泡沫</button>
+    </div>
+    <div class="quiz-fb" id="q3-fb"></div>
+  </div>
+
+  <div class="callout ci">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-star"/></svg></div>
+    <div class="callout-body">
+      <strong>核心学习思路</strong>
+      <p>先确定你想做什么，再倒推需要哪些技能。遇到不懂的，随时截图问 ChatGPT 或 Claude——AI 24 小时在线，比看视频快 5–10 倍。</p>
+    </div>
+  </div>
+
+  <div class="mastery-zone">
+    <button class="mastery-btn" data-section="overview" onclick="masterSection(this)">
+      <svg class="icon icon-md"><use href="#ic-zap"/></svg>
+      我已看完总览
+      <span class="xp-pill">+10 XP</span>
+    </button>
+  </div>
+  <button class="next-sec" onclick="go('tools')">
+    <div><div class="next-sec-lbl">下一节</div><div class="next-sec-title">Step 1 · 选对工具</div></div>
+    <svg class="icon icon-lg next-sec-arrow"><use href="#ic-arrow-right"/></svg>
+  </button>
+</section>
+
+<!-- ══════════ 工具选择 ══════════ -->
+<section class="section" id="tools">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-eyebrow">第 1 步</div>
+      <div class="hero-time"><svg class="icon icon-sm"><use href="#ic-clock"/></svg> 约 20 分钟</div>
+    </div>
+    <h1>选对工具，事半功倍</h1>
+    <p class="hero-sub">新手只需两个软件：建模软件 + 切片软件。不贪多，先专注一个学精。全部免费。</p>
+    <div class="obj-box">
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>注册 Tinkercad 账号</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>了解各类工具用途</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>知道大概要花多少钱</span>
+    </div>
+  </div>
+
+  <h2>💰 预计花费（给爸妈看的版本）</h2>
+  <div class="cost-grid">
+    <div class="cost-item cost-zero">
+      <div class="cost-phase">第 1 阶段 · 现在</div>
+      <div class="cost-amount">¥0</div>
+      <div class="cost-note">Tinkercad 网页免费用，ChatGPT/Claude 免费版够用，电脑就行</div>
+    </div>
+    <div class="cost-item">
+      <div class="cost-phase">第 2 阶段 · 验证体验</div>
+      <div class="cost-amount">¥30–80</div>
+      <div class="cost-note">在嘉立创/3D猫下单在线打印，验证设计，无需购买机器</div>
+    </div>
+    <div class="cost-item">
+      <div class="cost-phase">第 3 阶段 · 买机器（可选）</div>
+      <div class="cost-amount">¥1200起</div>
+      <div class="cost-note">确认真的喜欢后再买。拓竹 A1 Mini ¥1699，Ender-3 V3 约 ¥1099</div>
+    </div>
+  </div>
+
+  <h2>建模软件 — 从哪个开始？</h2>
+  <p>新手<strong class="hl">从 Tinkercad 开始</strong>，没有争议。等有感觉了再考虑 Fusion 360。</p>
+  <div class="cards">
+    <div class="card card-hi">
+      <span class="card-tag tag-g">强烈推荐 · 现在就开始</span>
+      <h4>Tinkercad</h4>
+      <p class="card-desc">网页版，完全免费，不用安装，开浏览器就用。拖拽积木式建模，1 小时上手。官方有中文互动教程，带你练完所有基础。</p>
+      <p class="card-note">适合：完全零基础 / 想快速出原型</p>
+      <div class="card-links">
+        <a href="https://www.tinkercad.com" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 打开</a>
+        <a href="https://www.tinkercad.com/learn" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-book"/></svg> 教程</a>
+      </div>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-b">进阶 · 行业标准</span>
+      <h4>Fusion 360</h4>
+      <p class="card-desc">个人非商用免费。参数化设计，精确到 0.01mm，做机械零件的首选。学习曲线较陡，但值得。</p>
+      <p class="card-note">适合：有基础后 / 精确尺寸场景</p>
+      <div class="card-links"><a href="https://www.autodesk.com/products/fusion-360/personal" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-download"/></svg> 免费下载</a></div>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-gr">代码向 · AI 友好</span>
+      <h4>OpenSCAD</h4>
+      <p class="card-desc">用代码描述形状，精确且可参数化。<strong class="hl">与 AI 配合超强</strong>——让 AI 写代码，你粘贴运行直接出模型。</p>
+      <p class="card-note">适合：喜欢编程 / AI 辅助建模</p>
+      <div class="card-links"><a href="https://openscad.org/downloads.html" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-download"/></svg> 免费下载</a></div>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-gr">艺术向</span>
+      <h4>Blender</h4>
+      <p class="card-desc">免费开源，雕刻式建模，适合人物/动物等有机形态。B站中文教程极丰富。</p>
+      <p class="card-note">适合：做艺术摆件 / 有机形状</p>
+      <div class="card-links"><a href="https://www.blender.org/download/" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-download"/></svg> 免费下载</a></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <a href="https://www.tinkercad.com" target="_blank" class="try-btn"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 现在打开 Tinkercad</a>
+    <a href="https://www.tinkercad.com/learn" target="_blank" class="try-btn-ghost"><svg class="icon icon-sm"><use href="#ic-book"/></svg> 官方中文教程</a>
+  </div>
+
+  <details class="tip-box">
+    <summary><svg class="icon icon-md"><use href="#ic-cpu"/></svg> Tinkercad 界面快速上手（第一次打开必看）</summary>
+    <div class="tip-body">
+      <p><strong>Tinkercad 有三个核心区域：</strong></p>
+      <ul>
+        <li><strong>工作台（中间大区域）</strong>：你的建模画布。鼠标右键拖动旋转视角，滚轮缩放。按数字键 1/2/3 可切换俯视/正视/侧视。</li>
+        <li><strong>形状库（右侧面板）</strong>：各种基础形状，直接拖到工作台。先从"基础形状"认识方块（Box）、圆柱（Cylinder）、球体（Sphere）三种。</li>
+        <li><strong>属性框（选中形状后右下角出现）</strong>：精确输入形状的长×宽×高（单位 mm）。建模时<strong>永远用数字，不要靠拖手感</strong>——这是初学者最常犯的错！</li>
+      </ul>
+      <p><strong>注册后第一件事：</strong>点"创建新设计"→ 拖一个方块进来 → 在属性框把尺寸改成 <strong>50×30×5</strong>（mm）→ 你已经完成第一个零件建模了！接下来点左上"导出" → STL → 文件会下载到电脑。</p>
+      <p><strong>常用快捷键：</strong>Ctrl+Z 撤销 · Ctrl+G 组合 · Ctrl+D 复制并保留原位 · F 全屏显示选中物体</p>
+    </div>
+  </details>
+
+  <h2>切片软件 — 打印前必备</h2>
+  <div class="callout cn">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-layers"/></svg></div>
+    <div class="callout-body"><p>切片软件把 3D 模型转成打印机能执行的逐层指令（G-code）。根据你的打印机选一个装好就行。</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>软件</th><th>适合谁</th><th>价格</th><th>链接</th></tr></thead>
+      <tbody>
+        <tr class="tr-g"><td>Bambu Studio</td><td>买拓竹机器的同学<span class="badge bdg-g">首选</span></td><td>免费</td><td><a href="https://bambulab.com/en/download/studio" target="_blank" style="color:var(--accent)">下载 ↗</a></td></tr>
+        <tr><td>OrcaSlicer</td><td>任何机器，参数最丰富</td><td>免费</td><td><a href="https://github.com/SoftFever/OrcaSlicer/releases" target="_blank" style="color:var(--accent)">下载 ↗</a></td></tr>
+        <tr><td>UltiMaker Cura</td><td>通用，兼容最广</td><td>免费</td><td><a href="https://ultimaker.com/software/ultimaker-cura/" target="_blank" style="color:var(--accent)">下载 ↗</a></td></tr>
+        <tr><td>PrusaSlicer</td><td>功能全面，精细控制</td><td>免费</td><td><a href="https://www.prusa3d.com/page/prusaslicer_424/" target="_blank" style="color:var(--accent)">下载 ↗</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>打印机选择</h2>
+  <div class="callout cw">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-warn"/></svg></div>
+    <div class="callout-body"><strong>建议先用在线服务体验，再决定是否买机器</strong><p>花 30–80 元在嘉立创/3D猫下单，先感受真实打印效果，再决定要不要买。</p></div>
+  </div>
+  <div class="cards">
+    <div class="card card-hi">
+      <span class="card-tag tag-g">新手最推荐</span>
+      <h4>拓竹 A1 Mini <span class="badge bdg-gr">约 ¥1699</span></h4>
+      <p class="card-desc">开箱即用，软件智能，AI 自动调平，失败率极低。官方 App 远程监控。2026 年新手最优选。</p>
+      <div class="card-links"><a href="https://bambulab.com/zh-cn/a1-mini" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 官网了解</a></div>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-b">性价比首选</span>
+      <h4>Creality Ender-3 V3 <span class="badge bdg-gr">约 ¥1099</span></h4>
+      <p class="card-desc">国产品牌，社区最大，教程配件资源极丰富，价格实惠，可手动改装升级。</p>
+      <div class="card-links"><a href="https://www.creality.com/products/ender-3-v3" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 官网了解</a></div>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-gr">零成本体验</span>
+      <h4>在线打印服务</h4>
+      <p class="card-desc">上传 STL 文件，选材料，下单快递到家。不需要买机器，先验证你的设计能不能打出来。</p>
+      <div class="card-links">
+        <a href="https://www.jlc3dp.com" target="_blank" class="card-link">嘉立创 ↗</a>
+        <a href="https://www.3dcat.live" target="_blank" class="card-link">3D猫 ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <details class="tip-box">
+    <summary><svg class="icon icon-md"><use href="#ic-lightbulb"/></svg> 安全提示：打印机注意事项</summary>
+    <div class="tip-body">
+      <ul>
+        <li>打印中喷嘴温度约 215°C，绝对不要用手触摸——会立刻烫伤！</li>
+        <li>打印时会有少量气味（尤其是 ABS），保持通风，开窗/开风扇。</li>
+        <li>打印时不要长时间离开，尤其是第一次打印，确认没问题后再离开。</li>
+        <li>耗材是塑料，不能吃，不要乱放让小孩/宠物接触。</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="mastery-zone">
+    <button class="mastery-btn" data-section="tools" onclick="masterSection(this)">
+      <svg class="icon icon-md"><use href="#ic-zap"/></svg>
+      我已选好工具
+      <span class="xp-pill">+10 XP</span>
+    </button>
+  </div>
+  <button class="next-sec" onclick="go('modeling')">
+    <div><div class="next-sec-lbl">下一节</div><div class="next-sec-title">Step 2 · 学会建模</div></div>
+    <svg class="icon icon-lg next-sec-arrow"><use href="#ic-arrow-right"/></svg>
+  </button>
+</section>
+
+<!-- ══════════ 建模 ══════════ -->
+<section class="section" id="modeling">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-eyebrow">第 2 步</div>
+      <div class="hero-time"><svg class="icon icon-sm"><use href="#ic-clock"/></svg> 每天 30–60 分钟 × 2 周</div>
+    </div>
+    <h1>学会建模</h1>
+    <p class="hero-sub">所有建模软件的核心逻辑都一样：用基础形状，通过"加法"和"减法"组合，拼出你想要的东西。掌握下面 5 个操作，80% 的模型都能做。</p>
+    <div class="obj-box">
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>掌握 5 个核心操作</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>完成 3 件练习作品</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>理解公差概念</span>
+    </div>
+  </div>
+
+  <div class="callout ci">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-target"/></svg></div>
+    <div class="callout-body">
+      <strong>今日任务 — 现在就做</strong>
+      <p>打开 <a href="https://www.tinkercad.com" target="_blank">Tinkercad</a> → 点"创建新设计" → 从右侧拖一个方块到工作台 → 调整大小。完成这一步你就入门了！</p>
+    </div>
+  </div>
+
+  <h2>第一周：掌握这 5 个核心操作</h2>
+  <p style="font-size:12.5px;color:var(--t3);margin-bottom:14px">每完成一个步骤，点左侧圆圈打卡 +5 XP</p>
+  <div class="steps">
+    <div class="step" data-key="mod-0">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">1</div>
+      <div class="step-body">
+        <strong>添加基础形状</strong> — 从右侧形状库拖入方块、圆柱、球体到工作台。
+        <span class="step-hint">⏱ 约 30 分钟 · 每个形状在属性框可精确输入尺寸（单位：mm）</span>
+      </div>
+    </div>
+    <div class="step" data-key="mod-1">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">2</div>
+      <div class="step-body">
+        <strong>移动 · 旋转 · 缩放</strong> — 拖箭头移动，弯箭头旋转，角落控制柄缩放。按住 Shift 等比缩放。
+        <span class="step-hint">⏱ 约 30 分钟 · 建议输入精确数字而不是靠手感</span>
+      </div>
+    </div>
+    <div class="step" data-key="mod-2">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">3</div>
+      <div class="step-body">
+        <strong>组合操作（并集）</strong> — 框选多个形状，按 Ctrl+G 组合。把两个形状合并成一个整体。
+        <span class="step-hint">⏱ 约 1 小时 · 做手机支架、底座全靠这个</span>
+      </div>
+    </div>
+    <div class="step" data-key="mod-3">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">4</div>
+      <div class="step-body">
+        <strong><span class="vocab" data-def="把一个形状设为'孔'模式（变红透明），再与其他形状组合，孔所在的区域会被挖掉——就像用橡皮擦掉一块">差集（打洞操作）</span></strong> — 把形状设为红色"孔"（Hole），与目标形状 Group，就能打洞/挖槽/掏空。
+        <span class="step-hint">⏱ 约 1 小时 · 孔必须完全穿透目标体 · 做印章、空心盒子全靠这个</span>
+      </div>
+    </div>
+    <div class="step" data-key="mod-4">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">5</div>
+      <div class="step-body">
+        <strong>精确尺寸 &amp; 对齐</strong> — 在属性框输入精确毫米数，用"对齐"工具让形状精确对齐。
+        <span class="step-hint">⏱ 约 30 分钟 · 从一开始就精确建模，后期省大量时间</span>
+      </div>
+    </div>
+  </div>
+
+  <details class="tip-box">
+    <summary><svg class="icon icon-md"><use href="#ic-lightbulb"/></svg> 最常见的 3 个卡点（以及怎么解决）</summary>
+    <div class="tip-body">
+      <ul>
+        <li><strong>打了洞但看不出来</strong> — 确认"孔"形状完全穿过目标体，而不是只嵌入一半</li>
+        <li><strong>两个形状怎么也对不齐</strong> — 用"对齐"工具，不要靠眼睛目测</li>
+        <li><strong>形状跑到底板下面了</strong> — 选中形状，在属性框把 Z 坐标改为 0</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="callout ci">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-book"/></svg></div>
+    <div class="callout-body">
+      <strong>官方互动教程（2–3 小时学完基础）</strong>
+      <p>登录 Tinkercad → 点"学习" → 完成 10 个互动关卡，有中文版，每个关卡 10–20 分钟。<a href="https://www.tinkercad.com/learn" target="_blank">→ 去学习</a></p>
+    </div>
+  </div>
+
+  <div class="callout cs">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-cube"/></svg></div>
+    <div class="callout-body">
+      <strong>建模的本质思维：积木 + 橡皮</strong>
+      <p>所有 3D 建模都可以用两个操作概括：<strong>加法</strong>（把形状合并在一起）和<strong>减法</strong>（用孔形状挖去一块区域）。不管多复杂的模型，都是这两种操作不断嵌套组合的结果。遇到不会建的形状，先在纸上画草图，再问自己"这里是加还是减？"——这个思维比任何教程都管用。</p>
+    </div>
+  </div>
+
+  <details class="tip-box">
+    <summary><svg class="icon icon-md"><use href="#ic-star"/></svg> 实战示范：30 分钟做出名字印章（Day 1 任务）</summary>
+    <div class="tip-body">
+      <p><strong>目标：</strong>一个底板 60×25mm、文字凸起 2mm、可以印在橡皮泥上的名字章。</p>
+      <ol>
+        <li>拖出一个方块，属性框输入 <strong>60×25×5</strong>（底板）</li>
+        <li>从右侧形状库找到"文字"形状（Text），拖到工作台</li>
+        <li>点击文字形状 → 属性框里把文字内容改成你的名字，字体选 <strong>Sans</strong>（最适合印章），高度设为 <strong>2mm</strong></li>
+        <li>把文字移到底板正上方，用"对齐"工具（Align）让文字在底板上水平+垂直居中</li>
+        <li>全选 → Ctrl+G 组合，点"导出" → <strong>STL</strong>，文件下载完成</li>
+        <li>切片时：把印章翻转，让文字面<strong>朝下</strong>打印——这样文字表面接触打印平台，会更光滑精细</li>
+      </ol>
+      <p>💡 <strong>完成这一步你练到了：</strong>文字形状、数值精确输入、对齐工具、组合、导出——建模基础的 80% 都包含了！</p>
+    </div>
+  </details>
+
+  <h2>两周练习计划</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>时间</th><th>练习项目</th><th>练到的技能</th><th>找教程</th></tr></thead>
+      <tbody>
+        <tr class="tr-g"><td>Day 1</td><td>名字印章</td><td>3D 文字 + 底座 + 打洞操作</td><td><a href="https://search.bilibili.com/all?keyword=tinkercad+印章" target="_blank" style="color:var(--accent)">B站搜索 ↗</a></td></tr>
+        <tr><td>Day 3</td><td>钥匙扣挂件</td><td>自定义轮廓 + 打孔</td><td><a href="https://search.bilibili.com/all?keyword=tinkercad+钥匙扣" target="_blank" style="color:var(--accent)">B站搜索 ↗</a></td></tr>
+        <tr><td>Day 5</td><td>手机支架</td><td>多形状组合 + 倾斜角度控制</td><td><a href="https://search.bilibili.com/all?keyword=tinkercad+手机支架" target="_blank" style="color:var(--accent)">B站搜索 ↗</a></td></tr>
+        <tr><td>Day 7</td><td>收纳盒（含盖）</td><td>空心壳体 + 配合公差</td><td><a href="https://search.bilibili.com/all?keyword=tinkercad+收纳盒" target="_blank" style="color:var(--accent)">B站搜索 ↗</a></td></tr>
+        <tr><td>Day 14</td><td>你自己想做的东西</td><td>综合运用，自由发挥！</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details class="tip-box">
+    <summary><svg class="icon icon-md"><use href="#ic-warn"/></svg> 关于"公差"——配合件必看</summary>
+    <div class="tip-body">
+      <p>如果你要做两个零件配合（比如盖子和盒子、轴和孔），需要预留"间隙"，因为打印机有误差：</p>
+      <ul>
+        <li><strong>活动配合（能转动/滑动）</strong>：孔径 = 轴径 + 0.4–0.5mm</li>
+        <li><strong>紧密配合（能互相卡住）</strong>：孔径 = 轴径 + 0.2–0.3mm</li>
+        <li>先打一个"公差测试件"验证，然后再打正式件</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="quiz-box">
+    <div class="quiz-q"><svg class="icon icon-md"><use href="#ic-quiz"/></svg>在 Tinkercad 里，想挖掉一块区域（打一个孔），应该怎么做？</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="quizAnswer(this,'q4','a')">删掉那个区域的形状</button>
+      <button class="quiz-opt" onclick="quizAnswer(this,'q4','b')">把形状设为红色"孔（Hole）"，再和目标形状 Group</button>
+      <button class="quiz-opt" onclick="quizAnswer(this,'q4','c')">用剪刀工具剪掉</button>
+    </div>
+    <div class="quiz-fb" id="q4-fb"></div>
+  </div>
+
+  <div class="btn-row">
+    <a href="https://www.tinkercad.com" target="_blank" class="try-btn"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 打开 Tinkercad 开始练习</a>
+    <a href="https://search.bilibili.com/all?keyword=tinkercad+入门" target="_blank" class="try-btn-ghost"><svg class="icon icon-sm"><use href="#ic-video"/></svg> B站找视频教程</a>
+  </div>
+
+  <div class="mastery-zone">
+    <button class="mastery-btn" data-section="modeling" onclick="masterSection(this)">
+      <svg class="icon icon-md"><use href="#ic-zap"/></svg>
+      我已掌握建模基础
+      <span class="xp-pill">+10 XP</span>
+    </button>
+  </div>
+  <button class="next-sec" onclick="go('ai')">
+    <div><div class="next-sec-lbl">下一节</div><div class="next-sec-title">Step 3 · 用 AI 加速</div></div>
+    <svg class="icon icon-lg next-sec-arrow"><use href="#ic-arrow-right"/></svg>
+  </button>
+</section>
+
+<!-- ══════════ AI ══════════ -->
+<section class="section" id="ai">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-eyebrow">第 3 步</div>
+      <div class="hero-time"><svg class="icon icon-sm"><use href="#ic-clock"/></svg> 贯穿整个学习过程</div>
+    </div>
+    <h1>用 AI 加速：你的 24 小时免费老师</h1>
+    <p class="hero-sub">AI 是学 3D 打印最被忽视的超级工具。遇到任何问题，截图描述，直接问——比看教程快 10 倍，比等人回答快 100 倍。</p>
+    <div class="obj-box">
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>会用 AI 提问建模问题</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>会用 AI 写 OpenSCAD 代码</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>会用 AI 诊断打印失败</span>
+    </div>
+  </div>
+
+  <div class="callout ci">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-sparkle"/></svg></div>
+    <div class="callout-body">
+      <strong>关键认知：AI 不会嫌问题笨</strong>
+      <p>描述越具体（软件版本、具体步骤、出了什么错误、截图），回答越精确。不知道怎么描述？先把截图发给 AI，说"这是什么，我下一步该怎么做"。</p>
+    </div>
+  </div>
+
+  <h2>🚀 第一次用 AI 问 3D 打印问题</h2>
+  <p>如果你刚开始学，不知道怎么提问，复制下面这个最简单的开场白：</p>
+  <div class="prompt-block">
+    <div class="prompt-hd"><span class="prompt-tag">入门开场白（第一次用）</span><button class="copy-btn" onclick="copyPrompt(this)">复制</button></div>
+    <div class="prompt-body">我是初中生，完全零基础，想学 3D 打印。我现在在用 Tinkercad，刚刚建好了第一个方块。接下来我应该做什么？请给我简单的步骤，每步只做一件事。</div>
+  </div>
+
+  <h2>4 种 AI 工具怎么用</h2>
+  <div class="cards">
+    <div class="card card-hi">
+      <span class="card-tag tag-g">最常用</span>
+      <h4>ChatGPT / Claude</h4>
+      <p class="card-desc">问建模步骤、让 AI 写 OpenSCAD 代码、解释切片参数、诊断打印失败——全能型，每天都会用到。</p>
+      <div class="card-links">
+        <a href="https://chat.openai.com" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-external"/></svg> ChatGPT</a>
+        <a href="https://claude.ai" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-external"/></svg> Claude</a>
+      </div>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-b">AI 生成 3D</span>
+      <h4>Meshy AI</h4>
+      <p class="card-desc">输入文字描述或参考图，自动生成可打印的 STL 文件。装饰性模型特别好用。</p>
+      <div class="card-links"><a href="https://www.meshy.ai" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 打开</a></div>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-b">国产文转3D</span>
+      <h4>Tripo 3D</h4>
+      <p class="card-desc">中文友好，输入一句话描述，几秒生成 3D 模型，可直接导出 STL 打印。</p>
+      <div class="card-links"><a href="https://www.tripo3d.ai" target="_blank" class="card-link"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 打开</a></div>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-gr">免费模型库</span>
+      <h4>Printables / MakerWorld</h4>
+      <p class="card-desc">下载别人做好的免费模型，在 Tinkercad 导入后修改尺寸，再打印——最快"出图"的方式。</p>
+      <div class="card-links">
+        <a href="https://www.printables.com" target="_blank" class="card-link">Printables ↗</a>
+        <a href="https://makerworld.com" target="_blank" class="card-link">MakerWorld ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <h2>提问万能模板 <span class="badge bdg-g">复制即用</span></h2>
+
+  <div class="prompt-block">
+    <div class="prompt-hd"><span class="prompt-tag">建模求助</span><button class="copy-btn" onclick="copyPrompt(this)">复制</button></div>
+    <div class="prompt-body">我在用 Tinkercad，我想做<span class="ph">【目标，尽量具体，含尺寸】</span>，请给我一步一步的方法，每步说清楚点哪个按钮、输入什么数值</div>
+  </div>
+  <div class="prompt-block">
+    <div class="prompt-hd"><span class="prompt-tag">OpenSCAD 代码生成（进阶技巧）</span><button class="copy-btn" onclick="copyPrompt(this)">复制</button></div>
+    <div class="prompt-body">用 OpenSCAD 写代码，做一个<span class="ph">【形状描述】</span>，尺寸：<span class="ph">【宽×深×高 mm】</span>，需要<span class="ph">【特殊需求：孔/槽/卡扣等】</span>，代码里加中文注释，方便我看懂</div>
+  </div>
+  <div class="prompt-block">
+    <div class="prompt-hd"><span class="prompt-tag">打印失败诊断</span><button class="copy-btn" onclick="copyPrompt(this)">复制</button></div>
+    <div class="prompt-body">我在用<span class="ph">【打印机型号】</span>打印，材料 PLA，出现了<span class="ph">【翘边/拉丝/层裂/表面粗糙等】</span>。喷头<span class="ph">【温度】</span>°C，热床<span class="ph">【温度】</span>°C，速度<span class="ph">【速度】</span>mm/s。应该怎么调整？</div>
+  </div>
+
+  <details class="tip-box">
+    <summary><svg class="icon icon-md"><use href="#ic-lightbulb"/></svg> 提问技巧：让 AI 给你更精准的回答</summary>
+    <div class="tip-body">
+      <p><strong>有效的提问包含 4 个要素：</strong></p>
+      <ul>
+        <li><strong>说明软件和版本：</strong>"我用的是 Tinkercad 网页版" / "Bambu Studio 1.8"（不同版本界面可能差很多）</li>
+        <li><strong>目标要具体：</strong>不要说"我想做一个盒子"，要说"外尺寸 100×80×50mm、壁厚 3mm、上面有盖子的收纳盒"</li>
+        <li><strong>描述具体的问题：</strong>"我按了 Ctrl+G 但两个形状没有合并成一个" 比 "组合不成功" 有用得多</li>
+        <li><strong>上传截图：</strong>把屏幕截图上传给 AI，直接说"这里出了什么问题"——节省 90% 的文字描述时间，也让 AI 少犯误解</li>
+      </ul>
+      <p><strong>万能救场句：</strong>如果 AI 给的回答看不懂，直接说 <em>"用更简单的语言重新解释，我是初中生"</em>——AI 会立刻换个方式讲，没有任何问题太"笨"。</p>
+      <p><strong>迭代思维：</strong>AI 不会一次给完美答案。把它第一次给的方法试一遍，遇到不对的截图反馈，让它继续改——来来回回几轮，比你自己摸索快 10 倍。</p>
+    </div>
+  </details>
+
+  <div class="prompt-block">
+    <div class="prompt-hd"><span class="prompt-tag">进阶：图片描述建模（上传照片）</span><button class="copy-btn" onclick="copyPrompt(this)">复制</button></div>
+    <div class="prompt-body">我上传了一张参考图片。请帮我分析：1）这个东西大概的形状构成（哪些基础形状组合成的）2）如果我要在 Tinkercad 里复刻，建议从哪个形状开始，分几步完成？</div>
+  </div>
+
+  <h2>OpenSCAD × AI：5步出一个模型</h2>
+  <div class="steps">
+    <div class="step" data-key="ai-0">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">1</div>
+      <div class="step-body">下载安装 <a href="https://openscad.org/downloads.html" target="_blank">OpenSCAD</a>（免费，约 80MB，Windows/Mac/Linux 都有）</div>
+    </div>
+    <div class="step" data-key="ai-1">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">2</div>
+      <div class="step-body">打开 ChatGPT 或 Claude，用上方"代码生成"模板，详细描述你的形状</div>
+    </div>
+    <div class="step" data-key="ai-2">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">3</div>
+      <div class="step-body">把 AI 给的代码粘贴到 OpenSCAD，按 <strong>F5</strong> 预览，按 <strong>F6</strong> 渲染</div>
+    </div>
+    <div class="step" data-key="ai-3">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">4</div>
+      <div class="step-body">哪里不对就截图发给 AI，说"这里不对，我想要……"，让它改代码，反复迭代</div>
+    </div>
+    <div class="step" data-key="ai-4">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">5</div>
+      <div class="step-body">满意后 File → Export → <strong>Export as STL</strong>，导入切片软件打印</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <a href="https://chat.openai.com" target="_blank" class="try-btn"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 打开 ChatGPT 试试</a>
+    <a href="https://claude.ai" target="_blank" class="try-btn-ghost"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 打开 Claude</a>
+    <a href="https://openscad.org/downloads.html" target="_blank" class="try-btn-ghost"><svg class="icon icon-sm"><use href="#ic-download"/></svg> 下载 OpenSCAD</a>
+  </div>
+
+  <div class="mastery-zone">
+    <button class="mastery-btn" data-section="ai" onclick="masterSection(this)">
+      <svg class="icon icon-md"><use href="#ic-zap"/></svg>
+      我会用 AI 辅助学习了
+      <span class="xp-pill">+10 XP</span>
+    </button>
+  </div>
+  <button class="next-sec" onclick="go('print')">
+    <div><div class="next-sec-lbl">下一节</div><div class="next-sec-title">Step 4 · 切片 &amp; 打印</div></div>
+    <svg class="icon icon-lg next-sec-arrow"><use href="#ic-arrow-right"/></svg>
+  </button>
+</section>
+
+<!-- ══════════ 打印 ══════════ -->
+<section class="section" id="print">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-eyebrow">第 4 步</div>
+      <div class="hero-time"><svg class="icon icon-sm"><use href="#ic-clock"/></svg> 设置约 30 分钟 + 打印时间</div>
+    </div>
+    <h1>切片 &amp; 打印：模型变实物</h1>
+    <p class="hero-sub">切片参数是成败关键，被 90% 的新手忽视。好的参数能让成功率从 50% 提到 95%+。用 Bambu Studio 的话，软件会自动推荐参数，跟着做就行。</p>
+    <div class="obj-box">
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>会用切片软件导入模型</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>理解核心参数含义</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>能处理常见打印失败</span>
+    </div>
+  </div>
+
+  <h2>六步切片流程（以 Bambu Studio 为例）</h2>
+  <div class="steps">
+    <div class="step" data-key="prt-0">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">1</div>
+      <div class="step-body"><strong>导入模型</strong> — 从 Tinkercad 导出 .STL，直接拖拽到 Bambu Studio 窗口</div>
+    </div>
+    <div class="step" data-key="prt-1">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">2</div>
+      <div class="step-body"><strong>选打印机和耗材</strong> — 左侧下拉选打印机型号，耗材选 Generic PLA 就行</div>
+    </div>
+    <div class="step" data-key="prt-2">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">3</div>
+      <div class="step-body"><strong>调整摆放方向</strong> — 最平坦最大的面朝下，减少支撑需求，成功率更高</div>
+    </div>
+    <div class="step" data-key="prt-3">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">4</div>
+      <div class="step-body"><strong>设置参数</strong> — 新手直接用"0.20mm 标准"预设，开启 Brim 防翘边（5–8mm）</div>
+    </div>
+    <div class="step" data-key="prt-4">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">5</div>
+      <div class="step-body"><strong>切片 &amp; 预览</strong> — 点"切片"，用层视图逐层检查路径是否正常</div>
+    </div>
+    <div class="step" data-key="prt-5">
+      <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+      <div class="step-n">6</div>
+      <div class="step-body"><strong>发送打印</strong> — 确认无误后点打印，用 App 监控进度，第一次打印时留在旁边</div>
+    </div>
+  </div>
+
+  <details class="tip-box">
+    <summary><svg class="icon icon-md"><use href="#ic-lightbulb"/></svg> 打印前检查清单（第一次打印必看）</summary>
+    <div class="tip-body">
+      <ul>
+        <li>✅ 打印平台（热床）干净，用酒精纸巾擦一遍</li>
+        <li>✅ 耗材没有受潮（未受潮的 PLA 打印时安静；受潮会"啪啪"作响）</li>
+        <li>✅ 模型已经切片，在切片软件里预览过没有明显问题</li>
+        <li>✅ 打印机调平完成（新机器开箱都有调平提示，按提示做）</li>
+        <li>✅ 环境通风（开窗或开小风扇）</li>
+        <li>✅ 有人在场监督最初 5–10 分钟，确认第一层能正常附着</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>新手切片参数速查</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>参数</th><th>新手推荐值</th><th>作用 &amp; 注意事项</th></tr></thead>
+      <tbody>
+        <tr class="tr-g"><td>层高</td><td>0.20 mm</td><td>精度与速度最佳平衡；0.12mm 更精细但慢，0.28mm 更快但粗糙</td></tr>
+        <tr><td>填充率</td><td>装饰品 10–15%<br>功能件 25–40%</td><td>内部填充密度，越高越重越结实</td></tr>
+        <tr><td>打印速度</td><td>拓竹 150–200mm/s<br>普通机 60–80mm/s</td><td>新手先用软件默认预设，速度越慢表面越精细</td></tr>
+        <tr><td>Brim（防翘边）</td><td>5–8 mm</td><td>绕底部加宽边防翘起；高件/细长件必加</td></tr>
+        <tr class="tr-g"><td>PLA 喷头温度</td><td>215–225°C</td><td>具体看耗材包装标注；不同品牌差 5–10°C</td></tr>
+        <tr><td>PLA 热床温度</td><td>55–65°C</td><td>PEI 磁力板用 60°C 最佳；提升底层附着力</td></tr>
+        <tr><td>壁厚（外壁圈数）</td><td>3–4 圈</td><td>越厚越结实；功能零件至少 4 圈</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>打印失败速查手册</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>现象</th><th>最可能的原因</th><th>解决方法</th></tr></thead>
+      <tbody>
+        <tr><td>底部翘边、脱落</td><td>热床温度低 / 平台有污渍</td><td>加 Brim 6mm；热床 60–65°C；酒精擦净打印板</td></tr>
+        <tr><td>表面有细丝（拉丝）</td><td>回抽不足</td><td>增大回抽距离 0.5–1mm；喷头温度降 5°C</td></tr>
+        <tr><td>层与层之间分离</td><td>喷头温度太低</td><td>提升喷头温度 5–10°C；打印速度降低 20%</td></tr>
+        <tr><td>表面有气泡 / 粗糙</td><td>耗材受潮（很常见！）</td><td>65°C 烘料 4–8 小时，或换未开封新料</td></tr>
+        <tr><td>第一层不粘</td><td>调平偏差 / 间距太远</td><td>重新调平；Z 轴偏移 -0.1 至 -0.2mm</td></tr>
+        <tr><td>尺寸不准确</td><td>步进未校准</td><td>打 20×20×20mm 测试方块，实测偏差，问 AI 算校正系数</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>材料选哪种？</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>材料</th><th>均价</th><th>难度</th><th>特点 &amp; 适用场景</th></tr></thead>
+      <tbody>
+        <tr class="tr-g"><td>PLA</td><td>约 60–90元/kg</td><td>★ 最简单</td><td>不易翘边，颜色多，无毒。摆件/工具首选，新手全程用 PLA 就行</td></tr>
+        <tr><td>PETG</td><td>约 80–130元/kg</td><td>★★</td><td>比 PLA 韧性好，轻微柔性，耐热多 30°C。受力零件/户外件</td></tr>
+        <tr><td>TPU 95A</td><td>约 100–160元/kg</td><td>★★</td><td>弹性好，可弯折不断。手机壳、防滑垫、软性夹具</td></tr>
+        <tr><td>ABS</td><td>约 55–80元/kg</td><td>★★★ 较难</td><td>耐温高（≤110°C）。需密封腔体打印机；新手不推荐</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>打印完成后：后处理基础</h2>
+  <p>打印结束只是开始。后处理能让你的作品从"看起来像打印品"提升到"看起来很专业"。</p>
+  <div class="cards">
+    <div class="card card-hi">
+      <span class="card-tag tag-g">基础必做</span>
+      <h4>去除支撑</h4>
+      <p class="card-desc">有支撑的模型打完后，用尖嘴钳夹住支撑根部轻轻扭断，再用美工刀削平残留痕迹。切片时尽量将最大平面朝下摆放，减少甚至消除支撑需求。</p>
+      <p class="card-note">🛒 工具：尖嘴钳（¥5–15）+ 美工刀</p>
+    </div>
+    <div class="card">
+      <span class="card-tag">提升质感</span>
+      <h4>砂纸打磨</h4>
+      <p class="card-desc">先用 200 目砂纸去除明显层纹，再用 400 目打磨到光滑，最后 800 目抛光。PLA 比木头脆，力度要轻。湿打磨（沾水）比干磨效果好且不扬尘。</p>
+      <p class="card-note">🛒 工具：砂纸套装（¥10，含 200/400/800 目）</p>
+    </div>
+    <div class="card">
+      <span class="card-tag">进阶玩法</span>
+      <h4>上色 / 喷漆</h4>
+      <p class="card-desc">打磨完先喷一层灰色底漆，干透后再喷彩色模型漆。用遮蔽胶带可以做双色分区效果。PLA 也兼容丙烯颜料，用小笔刷手绘细节很好用。</p>
+      <p class="card-note">🛒 工具：模型漆喷罐（¥8–15/罐）</p>
+    </div>
+    <div class="card">
+      <span class="card-tag">高阶光滑</span>
+      <h4>XTC-3D 涂层</h4>
+      <p class="card-desc">一种专门填平 3D 打印层纹的涂层液，刷上去自动流平，干后表面达到近似注塑件光滑度。淘宝搜"XTC-3D涂层"，两组份混合刷上去，放平等 4 小时即可。</p>
+      <p class="card-note">🛒 淘宝约 ¥80/套，可涂约 15 件小作品</p>
+    </div>
+  </div>
+  <div class="callout cn">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-warn"/></svg></div>
+    <div class="callout-body">
+      <strong>初学阶段不必追求完美表面</strong>
+      <p>刚开始的重点是"能打出来、能用"。后处理是进阶技能，等能稳定打出成功件后再学也完全来得及。现在先把精力放在建模和参数调优上——表面漂不漂亮远没有"打出来了没有"重要。</p>
+    </div>
+  </div>
+
+  <div class="mastery-zone">
+    <button class="mastery-btn" data-section="print" onclick="masterSection(this)">
+      <svg class="icon icon-md"><use href="#ic-zap"/></svg>
+      我已掌握切片和打印
+      <span class="xp-pill">+10 XP</span>
+    </button>
+  </div>
+  <button class="next-sec" onclick="go('projects')">
+    <div><div class="next-sec-lbl">下一节</div><div class="next-sec-title">动手做 · 第一批项目</div></div>
+    <svg class="icon icon-lg next-sec-arrow"><use href="#ic-arrow-right"/></svg>
+  </button>
+</section>
+
+<!-- ══════════ 项目 ══════════ -->
+<section class="section" id="projects">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-eyebrow">动手做</div>
+      <div class="hero-time"><svg class="icon icon-sm"><use href="#ic-clock"/></svg> 每个项目 1–4 周</div>
+    </div>
+    <h1>第一批项目：目标驱动学习</h1>
+    <p class="hero-sub">选一个你真正感兴趣的项目开始。目标驱动的学习比"先系统学完再做"快 3 倍。完成每个步骤打卡 +5 XP！</p>
+    <div class="obj-box">
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>选一个目标项目</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>完成至少一个完整项目</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>打印出实物！</span>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('p1',this)">收纳盒 <span class="badge bdg-g">入门 · 1周</span></button>
+    <button class="tab-btn" onclick="showTab('p2',this)">手机支架 <span class="badge bdg-g">入门 · 1–2周</span></button>
+    <button class="tab-btn" onclick="showTab('p3',this)">机械结构 <span class="badge bdg-b">中级 · 3–4周</span></button>
+    <button class="tab-btn" onclick="showTab('p4',this)">机器人零件 <span class="badge bdg-y">进阶 · 1–3月</span></button>
+    <button class="tab-btn" onclick="showTab('p5',this)">生活定制 <span class="badge bdg-g">入门 · 1周</span></button>
+    <button class="tab-btn" onclick="showTab('p6',this)">终极挑战 <span class="badge bdg-y">你的梦想作品</span></button>
+  </div>
+
+  <div class="tab-panel active" id="p1">
+    <div class="callout cs">
+      <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-star"/></svg></div>
+      <div class="callout-body"><strong>为什么从收纳盒开始？</strong><p>最经典的新手项目，能练到所有基础技能，而且做出来<strong>真的有用</strong>——自己用，还能送人！</p></div>
+    </div>
+    <h3>桌面收纳盒 · 预计 1 周</h3>
+    <p>做一个专为自己定制的收纳格——放橡皮、耳机线、U 盘，尺寸和分格完全按你的需要来。</p>
+    <div class="steps">
+      <div class="step" data-key="p1-0"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">1</div><div class="step-body">用尺子量你要放的物品最大尺寸（如最大的东西 10×5×3cm）</div></div>
+      <div class="step" data-key="p1-1"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">2</div><div class="step-body">Tinkercad 里建矩形，外尺寸 = 最大物品 + 各边 5mm 余量</div></div>
+      <div class="step" data-key="p1-2"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">3</div><div class="step-body">复制矩形设为 Hole，内缩 2.5mm（壁厚），Group → 空心盒</div></div>
+      <div class="step" data-key="p1-3"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">4</div><div class="step-body">（可选）用薄片 Hole 做隔断，分成多格收纳</div></div>
+      <div class="step" data-key="p1-4"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">5</div><div class="step-body">导出 STL，切片加 Brim 6mm，填充率 15%，打印！</div></div>
+    </div>
+    <div class="btn-row">
+      <a href="https://search.bilibili.com/all?keyword=tinkercad+收纳盒" target="_blank" class="try-btn-ghost"><svg class="icon icon-sm"><use href="#ic-video"/></svg> 找视频参考</a>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="p2">
+    <div class="callout ci">
+      <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-sparkle"/></svg></div>
+      <div class="callout-body"><strong>推荐：用 AI 写 OpenSCAD 代码来做</strong><p>有角度、有孔——特别适合让 AI 写代码。你只需要说清楚尺寸和使用场景。</p></div>
+    </div>
+    <h3>定制手机支架 · 1–2 周</h3>
+    <p>角度、高度、槽宽、过线孔位置——完全按你的习惯来。比淘宝买的强 100 倍。</p>
+    <div class="steps">
+      <div class="step" data-key="p2-0"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">1</div><div class="step-body">确定参数：仰角（推荐 70–80°）、手机槽宽（手机厚度 + 1.5mm）、底座大小</div></div>
+      <div class="step" data-key="p2-1"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">2</div><div class="step-body">用 AI 提示词模板，把参数发给 ChatGPT，让它写 OpenSCAD 代码</div></div>
+      <div class="step" data-key="p2-2"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">3</div><div class="step-body">代码粘贴到 OpenSCAD，F5 预览，确认形状正确</div></div>
+      <div class="step" data-key="p2-3"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">4</div><div class="step-body">哪里不对截图给 AI，让它修改，反复迭代直到满意</div></div>
+      <div class="step" data-key="p2-4"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">5</div><div class="step-body">导出 STL，切片打印，实际使用测试，再优化下一版</div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="p3">
+    <div class="callout cw">
+      <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-warn"/></svg></div>
+      <div class="callout-body"><strong>关键难点：配合间隙</strong><p>有活动关系的零件，孔径 = 轴径 + 0.3–0.4mm。先打公差测试件，再打正式件！</p></div>
+    </div>
+    <h3>机械结构小模型 · 3–4 周 · 中级</h3>
+    <p>铰链盒子、小夹钳、四连杆机构——有活动零件，更有机械感！</p>
+    <div class="steps">
+      <div class="step" data-key="p3-0"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">1</div><div class="step-body">在纸上画草图，标出每个零件的大小和运动关系</div></div>
+      <div class="step" data-key="p3-1"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">2</div><div class="step-body">先打"公差测试件"：直径 8mm 圆柱 + 直径 8.3mm 圆孔，测试是否顺畅</div></div>
+      <div class="step" data-key="p3-2"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">3</div><div class="step-body">根据测试结果确定你机器的实际公差值（每台机器略不同）</div></div>
+      <div class="step" data-key="p3-3"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">4</div><div class="step-body">分别建模每个零件，应用测出的公差值</div></div>
+      <div class="step" data-key="p3-4"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">5</div><div class="step-body">打印、组装，记录问题，迭代改进</div></div>
+    </div>
+    <div class="btn-row">
+      <a href="https://www.printables.com/search/models?q=print+in+place+mechanism" target="_blank" class="try-btn-ghost"><svg class="icon icon-sm"><use href="#ic-external"/></svg> Printables 参考模型</a>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="p4">
+    <div class="callout ci">
+      <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-rocket"/></svg></div>
+      <div class="callout-body"><strong>推荐策略：先打开源项目，再魔改</strong><p>GitHub 和 Printables 上有大量优秀开源机器人。先把别人的打出来理解结构，再魔改成你想要的版本，效率比从零高 10 倍。</p></div>
+    </div>
+    <h3>机器人 / RC 零件 · 1–3 个月 · 进阶</h3>
+    <div class="res-grid">
+      <a href="https://www.printables.com/search/models?q=robot" target="_blank" class="res-item">
+        <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-rocket"/></svg></span>
+        <span class="res-text"><span class="res-name">Printables 机器人模型</span><span class="res-sub">免费开源，数量最多</span></span>
+      </a>
+      <a href="https://www.instructables.com/circuits/robots/projects/" target="_blank" class="res-item">
+        <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-book"/></svg></span>
+        <span class="res-text"><span class="res-name">Instructables</span><span class="res-sub">带完整步骤图文教程</span></span>
+      </a>
+      <a href="https://www.printables.com/search/models?q=servo+bracket+sg90" target="_blank" class="res-item">
+        <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-tool"/></svg></span>
+        <span class="res-text"><span class="res-name">SG90 舵机支架</span><span class="res-sub">机器人最常用零件之一</span></span>
+      </a>
+    </div>
+    <div class="steps">
+      <div class="step" data-key="p4-0"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">1</div><div class="step-body"><strong>明确目标：</strong>会走路？能抓东西？遥控？越具体越容易开始</div></div>
+      <div class="step" data-key="p4-1"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">2</div><div class="step-body"><strong>找参考：</strong>在 Printables/GitHub 找类似开源项目，完整打印出来，先理解设计</div></div>
+      <div class="step" data-key="p4-2"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">3</div><div class="step-body"><strong>选电子件：</strong>SG90 舵机，问 AI 要准确的安装孔位尺寸</div></div>
+      <div class="step" data-key="p4-3"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">4</div><div class="step-body"><strong>分模块设计：</strong>拆成腿/身体/头等模块，逐个设计测试</div></div>
+      <div class="step" data-key="p4-4"><button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button><div class="step-n">5</div><div class="step-body"><strong>持续迭代：</strong>每版打印完记录问题，截图问 AI 要改进建议</div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="p5">
+    <div class="callout cs">
+      <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-star"/></svg></div>
+      <div class="callout-body"><strong>情感驱动最持久</strong><p>做给自己或家人用的东西，比任何"练习题"都更有成就感，更容易坚持。</p></div>
+    </div>
+    <h3>生活定制创意件 · 1–2 周</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>创意点子</th><th>难度</th><th>技术要点</th></tr></thead>
+        <tbody>
+          <tr class="tr-g"><td>宠物名牌挂件</td><td>★ 入门</td><td>文字 + 外形 + 挂孔（直径 3–4mm）</td></tr>
+          <tr><td>数据线整理夹</td><td>★ 入门</td><td>夹口留 1mm 弹性缺口；推荐 PETG 材料</td></tr>
+          <tr><td>家里坏掉的塑料配件</td><td>★ 入门</td><td>卡尺量原件尺寸，Tinkercad 1:1 复刻</td></tr>
+          <tr><td>手机无线充支架</td><td>★ 入门</td><td>底座留充电线槽，倾角 70–75° 最佳</td></tr>
+          <tr><td>宠物碗防滑底托</td><td>★ 入门</td><td>量碗底直径做凹槽卡住，底部加防滑纹</td></tr>
+          <tr><td>定制创意摆件</td><td>★ 入门</td><td>3D 立体文字，字体选粗体，深度 ≥ 1mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="p6">
+    <div class="callout ci">
+      <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-rocket"/></svg></div>
+      <div class="callout-body">
+        <strong>这才是整个教程的真正终点</strong>
+        <p>前面所有的练习，都是在为"做出你真正想要的那个东西"做铺垫。不管是自动浇花机器人、定制桌游棋子、还是能飞的遥控车零件——现在你有能力做到了。</p>
+      </div>
+    </div>
+    <h3>设计 &amp; 完成你的梦想作品</h3>
+    <p>以下是一个通用的"从想法到实物"完整流程，适用于任何复杂项目：</p>
+    <div class="steps">
+      <div class="step" data-key="p6-0">
+        <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+        <div class="step-n">1</div>
+        <div class="step-body">
+          <strong>定义清楚目标</strong> — 写下这个作品需要做到什么功能，有哪些约束（尺寸/重量/配合的其他零件）。越具体越好。
+          <span class="step-hint">示例："做一个夹在桌沿的手机支架，高度 12cm，有一个能走线的孔"</span>
+        </div>
+      </div>
+      <div class="step" data-key="p6-1">
+        <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+        <div class="step-n">2</div>
+        <div class="step-body">
+          <strong>找参考 &amp; 研究先例</strong> — 在 Printables / MakerWorld / GitHub 上搜相似项目，下载来研究结构。"站在巨人肩膀上"比从零开始快得多。
+        </div>
+      </div>
+      <div class="step" data-key="p6-2">
+        <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+        <div class="step-n">3</div>
+        <div class="step-body">
+          <strong>纸上画草图</strong> — 不用画得好看，只要标出大概尺寸和各部分的连接关系。草图是在建模之前"排错"的最省时方式。
+        </div>
+      </div>
+      <div class="step" data-key="p6-3">
+        <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+        <div class="step-n">4</div>
+        <div class="step-body">
+          <strong>拆分模块，逐个建模</strong> — 把复杂作品拆成 2–5 个独立零件，一件一件做，做完验证尺寸再下一件。避免"全部做完一起测"的大崩溃。
+        </div>
+      </div>
+      <div class="step" data-key="p6-4">
+        <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+        <div class="step-n">5</div>
+        <div class="step-body">
+          <strong>打"验证版"——快速迭代</strong> — 第一版用最低质量（层高 0.3mm，填充 5%）快速打出，检验尺寸和外形是否正确，不合适改好再打正式版。
+          <span class="step-hint">💡 一个验证版可能只要 20 分钟，但能省去正式版 2 小时的白打</span>
+        </div>
+      </div>
+      <div class="step" data-key="p6-5">
+        <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+        <div class="step-n">6</div>
+        <div class="step-body">
+          <strong>打正式版 + 后处理</strong> — 调到合适参数，打出最终版本，去支撑、打磨、上色，完成！
+        </div>
+      </div>
+      <div class="step" data-key="p6-6">
+        <button class="step-chk" onclick="checkStep(this)"><svg class="icon icon-md"><use href="#ic-circle"/></svg></button>
+        <div class="step-n">7</div>
+        <div class="step-body">
+          <strong>分享 &amp; 发布</strong> — 拍照上传到 MakerWorld 或 Printables，让其他人也能下载打印你的设计。这一步比任何游戏成就都有成就感。
+        </div>
+      </div>
+    </div>
+    <div class="callout cw">
+      <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-star"/></svg></div>
+      <div class="callout-body">
+        <strong>一些能启发你的梦想作品方向</strong>
+        <p>自动定时浇花装置（舵机+水管） · 桌面迷你弹射器 · 定制桌游棋子套组 · 多关节机械臂（配 Arduino 控制） · 专属你名字的立体灯牌（配 LED 灯带） · 仿生昆虫机器人底盘 · 无人机框架 · 魔方还原机器</p>
+        <p>遇到难题就问 AI，每一个方向 AI 都能给你找到入门路线。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mastery-zone">
+    <button class="mastery-btn" data-section="projects" onclick="masterSection(this)">
+      <svg class="icon icon-md"><use href="#ic-zap"/></svg>
+      我已完成第一个项目！
+      <span class="xp-pill">+10 XP</span>
+    </button>
+  </div>
+  <button class="next-sec" onclick="go('resources')">
+    <div><div class="next-sec-lbl">下一节</div><div class="next-sec-title">全部资源链接</div></div>
+    <svg class="icon icon-lg next-sec-arrow"><use href="#ic-arrow-right"/></svg>
+  </button>
+</section>
+
+<!-- ══════════ 资源 ══════════ -->
+<section class="section" id="resources">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-eyebrow">资源大全</div>
+      <div class="hero-time"><svg class="icon icon-sm"><use href="#ic-clock"/></svg> 收藏备用</div>
+    </div>
+    <h1>所有资源，一页汇总</h1>
+    <p class="hero-sub">教程中所有软件、AI 工具、社区、学习资源的完整链接，点击直达。遇到问题优先看 B站，实在搞不懂就问 AI。</p>
+    <div class="obj-box">
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>书签收藏本页</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>注册好所有免费工具</span>
+      <span class="obj-item"><svg class="icon icon-sm"><use href="#ic-check-sm"/></svg>现在就开始行动！</span>
+    </div>
+  </div>
+
+  <h2>建模软件</h2>
+  <div class="res-grid">
+    <a href="https://www.tinkercad.com" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-cube"/></svg></span><span class="res-text"><span class="res-name">Tinkercad</span><span class="res-sub">网页免费 · 新手首选</span></span></a>
+    <a href="https://www.tinkercad.com/learn" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-book"/></svg></span><span class="res-text"><span class="res-name">Tinkercad 官方教程</span><span class="res-sub">中文互动教程 2–3 小时</span></span></a>
+    <a href="https://www.autodesk.com/products/fusion-360/personal" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-cube"/></svg></span><span class="res-text"><span class="res-name">Fusion 360</span><span class="res-sub">个人免费 · 专业级建模</span></span></a>
+    <a href="https://www.blender.org/download/" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-sparkle"/></svg></span><span class="res-text"><span class="res-name">Blender</span><span class="res-sub">免费开源 · 有机形态</span></span></a>
+    <a href="https://openscad.org/downloads.html" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-cpu"/></svg></span><span class="res-text"><span class="res-name">OpenSCAD</span><span class="res-sub">代码建模 · AI 友好</span></span></a>
+  </div>
+
+  <h2>切片软件</h2>
+  <div class="res-grid">
+    <a href="https://bambulab.com/en/download/studio" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-layers"/></svg></span><span class="res-text"><span class="res-name">Bambu Studio</span><span class="res-sub">拓竹官方 · 智能切片</span></span></a>
+    <a href="https://github.com/SoftFever/OrcaSlicer/releases" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-layers"/></svg></span><span class="res-text"><span class="res-name">OrcaSlicer</span><span class="res-sub">开源 · 全品牌 · 参数最全</span></span></a>
+    <a href="https://ultimaker.com/software/ultimaker-cura/" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-layers"/></svg></span><span class="res-text"><span class="res-name">Cura</span><span class="res-sub">通用 · 社区最大</span></span></a>
+  </div>
+
+  <h2>AI 工具</h2>
+  <div class="res-grid">
+    <a href="https://chat.openai.com" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-sparkle"/></svg></span><span class="res-text"><span class="res-name">ChatGPT</span><span class="res-sub">问建模/切片/代码生成</span></span></a>
+    <a href="https://claude.ai" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-sparkle"/></svg></span><span class="res-text"><span class="res-name">Claude</span><span class="res-sub">代码生成极强 · 推荐</span></span></a>
+    <a href="https://www.meshy.ai" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-cube"/></svg></span><span class="res-text"><span class="res-name">Meshy AI</span><span class="res-sub">文字/图片转 3D 模型</span></span></a>
+    <a href="https://www.tripo3d.ai" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-cube"/></svg></span><span class="res-text"><span class="res-name">Tripo 3D</span><span class="res-sub">国产 · 中文友好</span></span></a>
+  </div>
+
+  <h2>免费模型库</h2>
+  <div class="res-grid">
+    <a href="https://www.printables.com" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-download"/></svg></span><span class="res-text"><span class="res-name">Printables</span><span class="res-sub">Prusa 官方 · 质量最高</span></span></a>
+    <a href="https://makerworld.com" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-download"/></svg></span><span class="res-text"><span class="res-name">MakerWorld</span><span class="res-sub">拓竹官方 · 中文友好</span></span></a>
+    <a href="https://www.thingiverse.com" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-download"/></svg></span><span class="res-text"><span class="res-name">Thingiverse</span><span class="res-sub">数量最多 · 老牌社区</span></span></a>
+    <a href="https://grabcad.com/library" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-tool"/></svg></span><span class="res-text"><span class="res-name">GrabCAD</span><span class="res-sub">工程/机械类模型丰富</span></span></a>
+  </div>
+
+  <h2>在线打印服务</h2>
+  <div class="res-grid">
+    <a href="https://www.jlc3dp.com" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-printer"/></svg></span><span class="res-text"><span class="res-name">嘉立创 3D打印</span><span class="res-sub">国内 · 品质稳定 · 实惠</span></span></a>
+    <a href="https://www.3dcat.live" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-printer"/></svg></span><span class="res-text"><span class="res-name">3D猫</span><span class="res-sub">国内 · 材料选择多</span></span></a>
+  </div>
+
+  <h2>B站学习教程</h2>
+  <div class="res-grid">
+    <a href="https://search.bilibili.com/all?keyword=tinkercad入门" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-video"/></svg></span><span class="res-text"><span class="res-name">Tinkercad 入门教程</span><span class="res-sub">B站中文 · 新手友好</span></span></a>
+    <a href="https://search.bilibili.com/all?keyword=3D打印入门" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-video"/></svg></span><span class="res-text"><span class="res-name">3D打印入门教程</span><span class="res-sub">B站 · 从零系统学</span></span></a>
+    <a href="https://search.bilibili.com/all?keyword=openscad+教程" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-video"/></svg></span><span class="res-text"><span class="res-name">OpenSCAD 教程</span><span class="res-sub">代码建模入门</span></span></a>
+    <a href="https://forum.bambulab.com" target="_blank" class="res-item"><span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-chat"/></svg></span><span class="res-text"><span class="res-name">拓竹官方论坛</span><span class="res-sub">打印问题交流</span></span></a>
+  </div>
+
+  <h2>推荐耗材品牌（国内）</h2>
+  <p style="font-size:14px;color:var(--t3);margin-bottom:14px">新手建议选 PLA 材料，最容易打，不易翘边，价格实惠。以下品牌均可在京东/淘宝购买。</p>
+  <div class="res-grid">
+    <a href="https://www.bambulab.com/zh-cn/filament" target="_blank" class="res-item">
+      <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-layers"/></svg></span>
+      <span class="res-text"><span class="res-name">拓竹耗材</span><span class="res-sub">品控最稳定 · PLA Basic 约 ¥79/kg · 建议入门用</span></span>
+    </a>
+    <a href="https://www.polymaker.com" target="_blank" class="res-item">
+      <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-layers"/></svg></span>
+      <span class="res-text"><span class="res-name">Polymaker 拓孚</span><span class="res-sub">国产高端 · PolyLite PLA 约 ¥85/kg · 颜色漂亮</span></span>
+    </a>
+    <a href="https://www.esun3d.net" target="_blank" class="res-item">
+      <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-layers"/></svg></span>
+      <span class="res-text"><span class="res-name">易生 eSUN</span><span class="res-sub">种类最全 · 约 ¥60/kg · TPU/PETG/ABS 都有</span></span>
+    </a>
+    <a href="https://www.sunlu.com" target="_blank" class="res-item">
+      <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-layers"/></svg></span>
+      <span class="res-text"><span class="res-name">三绿 SUNLU</span><span class="res-sub">高性价比 · 约 ¥45–55/kg · 颜色多</span></span>
+    </a>
+  </div>
+
+  <h2>社区 &amp; 圈子</h2>
+  <p style="font-size:14px;color:var(--t3);margin-bottom:14px">遇到打印问题最快的解法，通常是把照片发到社区——3D 打印社区非常活跃，几分钟就有人回复。</p>
+  <div class="res-grid">
+    <a href="https://tieba.baidu.com/f?kw=3d打印" target="_blank" class="res-item">
+      <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-chat"/></svg></span>
+      <span class="res-text"><span class="res-name">百度 3D 打印吧</span><span class="res-sub">国内最活跃中文社区，新手提问首选</span></span>
+    </a>
+    <a href="https://forum.bambulab.com" target="_blank" class="res-item">
+      <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-chat"/></svg></span>
+      <span class="res-text"><span class="res-name">拓竹官方论坛</span><span class="res-sub">有中文板块，硬件问题专业解答</span></span>
+    </a>
+    <a href="https://www.reddit.com/r/3Dprinting/" target="_blank" class="res-item">
+      <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-chat"/></svg></span>
+      <span class="res-text"><span class="res-name">Reddit r/3Dprinting</span><span class="res-sub">全球最大英文社区，看作品找灵感</span></span>
+    </a>
+    <a href="https://www.reddit.com/r/Tinkercad/" target="_blank" class="res-item">
+      <span class="res-item-icon"><svg class="icon icon-md"><use href="#ic-chat"/></svg></span>
+      <span class="res-text"><span class="res-name">Reddit r/Tinkercad</span><span class="res-sub">Tinkercad 专属社区，建模问题必看</span></span>
+    </a>
+  </div>
+
+  <h2>常用辅助工具（打印机之外）</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>工具</th><th>用途</th><th>大约价格</th></tr></thead>
+      <tbody>
+        <tr class="tr-g"><td>游标卡尺</td><td>精确测量零件尺寸（建模时必备）</td><td>¥15–30</td></tr>
+        <tr><td>尖嘴钳</td><td>去除支撑结构</td><td>¥8–20</td></tr>
+        <tr><td>美工刀</td><td>去毛刺、修整边缘</td><td>¥5–10</td></tr>
+        <tr><td>砂纸套装</td><td>打磨表面（200/400/800 目）</td><td>¥10–15</td></tr>
+        <tr><td>异丙醇（酒精）</td><td>清洁打印平台，提升附着力</td><td>¥10/瓶</td></tr>
+        <tr><td>耗材干燥盒</td><td>防止耗材受潮（受潮耗材打印质量极差）</td><td>¥30–80</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr>
+  <div class="callout cs">
+    <div class="callout-icon"><svg class="icon icon-md"><use href="#ic-rocket"/></svg></div>
+    <div class="callout-body">
+      <strong>🚀 现在就开始，不要等"准备好了"</strong>
+      <p>今天花 5 分钟去 <a href="https://www.tinkercad.com" target="_blank">Tinkercad</a> 注册，做出第一个方块。遇到问题截图发给 <a href="https://chat.openai.com" target="_blank">ChatGPT</a>。六周后，你会有一件亲手打印的实物拿在手里。</p>
+    </div>
+  </div>
+  <div class="btn-row" style="justify-content:center;margin-top:20px">
+    <a href="https://www.tinkercad.com" target="_blank" class="try-btn" style="font-size:14px;padding:10px 22px"><svg class="icon icon-sm"><use href="#ic-external"/></svg> 现在打开 Tinkercad 开始！</a>
+  </div>
+
+  <div class="mastery-zone">
+    <button class="mastery-btn" data-section="resources" onclick="masterSection(this)">
+      <svg class="icon icon-md"><use href="#ic-zap"/></svg>
+      全部完成！🎉
+      <span class="xp-pill">+20 XP</span>
+    </button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="footer">圣哲的 AI + 3D 打印学习之旅 · 价格与功能以官网为准 · 2026</div>
+
+<script>
+/* ── CONSTANTS ── */
+const SECTIONS = ['overview','tools','modeling','ai','print','projects','resources'];
+const SECTION_NAMES = {overview:'总览',tools:'选对工具',modeling:'学会建模',ai:'用AI加速',print:'切片打印',projects:'第一批项目',resources:'资源大全'};
+const LEVELS = [{name:'初学者',min:0},{name:'见习工匠',min:30},{name:'建模达人',min:80},{name:'3D打印师',min:150},{name:'创客大师',min:300}];
+const visited = new Set(['overview']);
+
+/* ── STORAGE ── */
+function load(k,d){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch{return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+/* ── THEME ── */
+function initTheme(){
+  const saved=load('sz-theme',null);
+  const pref=saved||(window.matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');
+  applyTheme(pref);
+}
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  const el=document.getElementById('themeIcon');
+  if(el)el.querySelector('use').setAttribute('href',t==='light'?'#ic-moon':'#ic-sun');
+  save('sz-theme',t);
+}
+function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');}
+
+/* ── XP ── */
+let xp=0;
+function initXP(){xp=load('sz-xp',0);renderXP();}
+function getLevelInfo(pts){
+  let lv=LEVELS[0];
+  for(const l of LEVELS){if(pts>=l.min)lv=l;else break;}
+  const idx=LEVELS.indexOf(lv);
+  const next=LEVELS[idx+1];
+  const pct=Math.min(100,Math.round((pts-lv.min)/((next?next.min:lv.min+100)-lv.min)*100));
+  return{name:lv.name,pct,next:next?next.name:null,nextMin:next?next.min:null};
+}
+function renderXP(){
+  const info=getLevelInfo(xp);
+  const el=document.getElementById('xpVal');if(el)el.textContent=xp;
+  const tag=document.getElementById('xpTag');if(tag)tag.textContent=info.name;
+  const fill=document.getElementById('xpBarFill');if(fill)fill.style.width=info.pct+'%';
+  const lv=document.getElementById('levelName');
+  if(lv)lv.textContent=info.next?`距「${info.next}」差 ${info.nextMin-xp} XP`:'已达最高等级！🏆';
+}
+function awardXP(amount,el){
+  xp+=amount; save('sz-xp',xp); renderXP();
+  if(el){
+    const r=el.getBoundingClientRect();
+    const f=document.createElement('div');
+    f.className='xp-float'; f.textContent='+'+amount+' XP';
+    f.style.left=(r.left+r.width/2-20)+'px'; f.style.top=(r.top-10)+'px';
+    document.body.appendChild(f); setTimeout(()=>f.remove(),950);
+  }
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function showToast(title,sub){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-sub').textContent=sub||'';
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ── NAVIGATION ── */
+function go(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  const sec=document.getElementById(id);if(sec)sec.classList.add('active');
+  const btn=document.querySelector(`.sb-item[data-section="${id}"]`);if(btn)btn.classList.add('active');
+  const isNew=!visited.has(id); visited.add(id);
+  document.getElementById('secRead').textContent=visited.size;
+  if(isNew){awardXP(5,btn);setTimeout(()=>showToast('探索「'+(SECTION_NAMES[id]||id)+'」+5 XP','继续加油！'),300);}
+  if(id==='overview')triggerFlowAnimation();
+  const ms=document.getElementById('mainScroll');if(ms)ms.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── TABS ── */
+function showTab(id,btn){
+  const sec=btn.closest('section');
+  sec.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); btn.classList.add('active');
+}
+
+/* ── STEPS ── */
+function initSteps(){
+  const done=load('sz-steps',{});
+  document.querySelectorAll('.step[data-key]').forEach(step=>{
+    if(done[step.dataset.key])markStepDone(step,false);
+  });
+}
+function checkStep(btn){
+  const step=btn.closest('.step');
+  if(step.classList.contains('done'))return;
+  markStepDone(step,true); const k=step.dataset.key;
+  const done=load('sz-steps',{}); done[k]=true; save('sz-steps',done);
+  awardXP(5,btn);
+}
+function markStepDone(step){
+  step.classList.add('done');
+  const btn=step.querySelector('.step-chk');
+  if(btn){btn.innerHTML='<svg class="icon icon-md"><use href="#ic-check-ring"/></svg>';btn.style.color='var(--green)';}
+}
+
+/* ── MASTERY ── */
+function initMastery(){
+  const mastered=load('sz-mastered',[]);
+  mastered.forEach(id=>markMastered(id));
+}
+function masterSection(btn){
+  if(btn.classList.contains('done'))return;
+  const id=btn.dataset.section; const xpAmt=id==='resources'?20:10;
+  markMastered(id); const m=load('sz-mastered',[]);
+  if(!m.includes(id)){m.push(id);save('sz-mastered',m);}
+  awardXP(xpAmt,btn);
+  const info=getLevelInfo(xp);
+  showToast('🎉 掌握「'+(SECTION_NAMES[id]||id)+'」+'+xpAmt+' XP',info.next?`还差 ${info.nextMin-xp} XP 升级到「${info.next}」`:'已达最高等级！');
+}
+function markMastered(id){
+  const sb=document.querySelector(`.sb-item[data-section="${id}"]`);if(sb)sb.classList.add('mastered');
+  const mb=document.querySelector(`.mastery-btn[data-section="${id}"]`);
+  if(mb){mb.classList.add('done');mb.innerHTML='<svg class="icon icon-md"><use href="#ic-check-ring"/></svg> 已完成 ✓';}
+}
+
+/* ── FLIP CARDS ── */
+function initFlipCards(){
+  const f=load('sz-flipped',[]);
+  f.forEach(id=>{const c=document.querySelector(`.flip-card[data-card="${id}"]`);if(c)c.classList.add('flipped');});
+}
+function flipCard(card){
+  const id=card.dataset.card; const was=card.classList.contains('flipped');
+  card.classList.toggle('flipped');
+  if(!was){
+    const f=load('sz-flipped',[]);
+    if(!f.includes(id)){f.push(id);save('sz-flipped',f);awardXP(2,card);showToast('知识点 +2 XP','好奇心是最棒的学习工具！');}
+  }
+}
+
+/* ── FLOW ANIMATION ── */
+function triggerFlowAnimation(){
+  const steps=document.querySelectorAll('#mainFlow .flow-step');
+  steps.forEach(s=>s.classList.remove('visible'));
+  steps.forEach((s,i)=>setTimeout(()=>s.classList.add('visible'),100+i*90));
+}
+
+/* ── QUIZ ── */
+const QUIZ_ANSWERS={'q1':'b','q2':'c','q3':'b','q4':'b'};
+const QUIZ_FB={
+  q1:{ok:'✅ 正确！切片就是把 3D 模型转成打印机能逐层执行的 G-code 指令文件。',ng:'❌ 不对，正确答案是"把模型转成打印机指令文件（G-code）"。'},
+  q2:{ok:'✅ 正确！Tinkercad 网页版免费、无需安装、拖拽建模，是新手零基础的最佳起点。',ng:'❌ 不对，新手最推荐的是 Tinkercad——网页版，1 小时上手，完全免费。'},
+  q3:{ok:'✅ 正确！FDM（熔融沉积）打印机将塑料丝加热后从喷嘴挤出，一层一层堆叠成型。',ng:'❌ 不对，FDM 原理是"加热塑料丝挤出，层层堆积"——家用打印机几乎都是这个原理。'},
+  q4:{ok:'✅ 正确！把形状设为 Hole（红色透明），再和目标形状 Group，孔所在区域就会被挖掉。',ng:'❌ 不对，正确做法是：形状设为 Hole（孔模式）→ 与目标形状一起 Group——这是 Tinkercad 最核心的技巧！'},
+};
+function quizAnswer(btn,qid,ans){
+  const correct=QUIZ_ANSWERS[qid];
+  const box=btn.closest('.quiz-box');
+  box.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  const fb=box.querySelector('.quiz-fb');
+  if(ans===correct){
+    btn.classList.add('correct');
+    if(fb){fb.style.display='block';fb.textContent=QUIZ_FB[qid]?QUIZ_FB[qid].ok:'✅ 正确！';}
+    awardXP(3,btn); showToast('答对了！+3 XP','知识掌握得很扎实！');
+  }else{
+    btn.classList.add('wrong');
+    box.querySelectorAll('.quiz-opt').forEach(b=>{if(b.dataset.correct)b.classList.add('correct');});
+    const correctBtn=box.querySelectorAll('.quiz-opt')[['a','b','c'].indexOf(correct)];
+    if(correctBtn)correctBtn.classList.add('correct');
+    if(fb){fb.style.display='block';fb.textContent=QUIZ_FB[qid]?QUIZ_FB[qid].ng:'❌ 不对，再看看这一节的内容吧！';}
+  }
+}
+
+/* ── COPY PROMPT ── */
+function copyPrompt(btn){
+  const text=btn.closest('.prompt-block').querySelector('.prompt-body').innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='已复制 ✓'; btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='复制';btn.classList.remove('copied');},2000);
+  }).catch(()=>{btn.textContent='请手动复制';setTimeout(()=>btn.textContent='复制',2000);});
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  initTheme(); initXP(); initSteps(); initMastery(); initFlipCards(); triggerFlowAnimation();
+});
+</script>
+</body>
+</html>
